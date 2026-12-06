@@ -77,6 +77,12 @@ object KeySender {
         return Result.Sent
     }
 
+    /** Elle Yaz için tek bir tuş olayı (basma ya da bırakma). */
+    fun sendRaw(ic: InputConnection, ch: Char, action: Int, downTime: Long, eventTime: Long): Boolean {
+        val key = keyFor(ch) ?: return false
+        return ic.sendKeyEvent(event(downTime, eventTime, action, key, keyboardDeviceId()))
+    }
+
     private fun event(downTime: Long, eventTime: Long, action: Int, key: Key, deviceId: Int) = KeyEvent(
         downTime, eventTime, action, key.keyCode, 0, 0,
         deviceId, key.scanCode, 0, InputDevice.SOURCE_KEYBOARD,

@@ -52,6 +52,12 @@ import com.eavisionlabs.vckodpaneli.ui.components.StatusBadge
 import com.eavisionlabs.vckodpaneli.ui.theme.Mono
 import com.eavisionlabs.vckodpaneli.ui.theme.VC
 import com.eavisionlabs.vckodpaneli.ui.theme.VCIcons
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.pointer.pointerInput
+import com.eavisionlabs.vckodpaneli.ui.components.NeonChip
 
 private const val GAME_PACKAGE = "com.rockstargames.gtavc"
 
@@ -63,6 +69,7 @@ fun CheatPanel(
     onRun: () -> Unit,
     onCancel: () -> Unit,
     onSwitchKeyboard: () -> Unit,
+    onManualKey: (Char, Boolean) -> Unit,
 ) {
     val cfg = LocalConfiguration.current
     val landscape = cfg.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -93,12 +100,16 @@ fun CheatPanel(
             Icon(VCIcons.Bolt, null, tint = VC.Pink, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                "Hangi hileyi çalıştırmak istiyorsun?",
+                if (state.manual) "Kodu elle yaz" else "Hangi hileyi çalıştırmak istiyorsun?",
                 color = VC.Text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             TargetLabel(state)
+            NeonChip(if (state.manual) "☰ Listeden Seç" else "⌨ Elle Yaz", state.manual, compact = true) {
+                state.manual = !state.manual
+                state.miniKeyboard = false
+            }
             IconTap(VCIcons.Swap, "Klavyeyi değiştir", tint = VC.Muted, size = 44.dp, onClick = onSwitchKeyboard)
             IconTap(VCIcons.Close, "Kapat", tint = VC.Muted, size = 44.dp, onClick = onCancel)
         }
@@ -109,95 +120,106 @@ fun CheatPanel(
             )
         }
 
-        // Arama + kategori filtreleri
-        Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SearchBox(
-                query = state.query,
-                active = state.miniKeyboard,
-                onClick = { state.miniKeyboard = !state.miniKeyboard },
-                modifier = Modifier.width(if (landscape) 230.dp else 150.dp),
-            )
-            Spacer(Modifier.width(8.dp))
-            CategoryChips(
-                categories = catalog.categories,
-                selected = state.category,
-                onSelect = { state.category = it },
-                showFavorites = true,
-                compact = true,
+        if (state.manual) {
+            ManualTyping(
+                typed = state.typed,
+                targetCode = selected?.code,
+                landscape = landscape,
+                onClear = { state.typed = "" },
+                onKey = onManualKey,
                 modifier = Modifier.weight(1f),
             )
-        }
+        } else {
+            // Arama + kategori filtreleri
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchBox(
+                    query = state.query,
+                    active = state.miniKeyboard,
+                    onClick = { state.miniKeyboard = !state.miniKeyboard },
+                    modifier = Modifier.width(if (landscape) 230.dp else 150.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                CategoryChips(
+                    categories = catalog.categories,
+                    selected = state.category,
+                    onSelect = { state.category = it },
+                    showFavorites = true,
+                    compact = true,
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
-        // Liste (+ yatayda sağda arama klavyesi)
-        Row(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
-            val listState = rememberLazyListState()
-            LaunchedEffect(state.query, state.category) { listState.scrollToItem(0) }
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                if (list.isEmpty()) {
-                    Text(
-                        if (state.category == FILTER_FAVORITES && state.query.isBlank())
-                            "Henüz favori yok. Ana uygulamada ★ ile ekleyebilirsin."
-                        else "Sonuç yok.",
-                        color = VC.Muted,
-                        modifier = Modifier.align(Alignment.Center),
-                    )
-                } else {
-                    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(list, key = { it.id }) { cheat ->
-                            PanelRow(
-                                cheat = cheat,
-                                selected = cheat.id == state.selectedId,
-                                onClick = {
-                                    state.selectedId = if (state.selectedId == cheat.id) null else cheat.id
-                                },
-                            )
+            // Liste (+ yatayda sağda arama klavyesi)
+            Row(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
+                val listState = rememberLazyListState()
+                LaunchedEffect(state.query, state.category) { listState.scrollToItem(0) }
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    if (list.isEmpty()) {
+                        Text(
+                            if (state.category == FILTER_FAVORITES && state.query.isBlank())
+                                "Henüz favori yok. Ana uygulamada ★ ile ekleyebilirsin."
+                            else "Sonuç yok.",
+                            color = VC.Muted,
+                            modifier = Modifier.align(Alignment.Center),
+                        )
+                    } else {
+                        LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(list, key = { it.id }) { cheat ->
+                                PanelRow(
+                                    cheat = cheat,
+                                    selected = cheat.id == state.selectedId,
+                                    onClick = {
+                                        state.selectedId = if (state.selectedId == cheat.id) null else cheat.id
+                                    },
+                                )
+                            }
                         }
                     }
                 }
-            }
-            if (state.miniKeyboard) {
-                Spacer(Modifier.width(8.dp))
-                MiniKeyboard(
-                    onKey = { state.query += it },
-                    onBackspace = { state.query = state.query.dropLast(1) },
-                    onClear = { state.query = "" },
-                    onDone = { state.miniKeyboard = false },
-                    modifier = Modifier.width(if (landscape) 330.dp else 200.dp).fillMaxHeight(),
-                )
-            }
-        }
-
-        // Alt çubuk
-        Row(
-            Modifier.fillMaxWidth().padding(top = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                if (selected != null) {
-                    Text(selected.name, color = VC.Text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(selected.code, color = VC.Cyan, fontFamily = Mono, fontSize = 13.sp, maxLines = 1)
-                } else {
-                    Text("Bir hile seç", color = VC.Muted, fontSize = 14.sp)
+                if (state.miniKeyboard) {
+                    Spacer(Modifier.width(8.dp))
+                    MiniKeyboard(
+                        onKey = { state.query += it },
+                        onBackspace = { state.query = state.query.dropLast(1) },
+                        onClear = { state.query = "" },
+                        onDone = { state.miniKeyboard = false },
+                        modifier = Modifier.width(if (landscape) 330.dp else 200.dp).fillMaxHeight(),
+                    )
                 }
             }
-            NeonButton(
-                text = "İptal",
-                onClick = onCancel,
-                primary = false,
-                enabled = !state.sending,
-                modifier = Modifier.width(120.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            NeonButton(
-                text = if (state.sending) "Gönderiliyor…" else "Hileyi Çalıştır",
-                onClick = onRun,
-                icon = VCIcons.Bolt,
-                enabled = selected != null && state.connected && !state.sending,
-                modifier = Modifier.width(if (landscape) 230.dp else 190.dp),
-            )
+
+            // Alt çubuk
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    if (selected != null) {
+                        Text(selected.name, color = VC.Text, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(selected.code, color = VC.Cyan, fontFamily = Mono, fontSize = 13.sp, maxLines = 1)
+                    } else {
+                        Text("Bir hile seç", color = VC.Muted, fontSize = 14.sp)
+                    }
+                }
+                NeonButton(
+                    text = "İptal",
+                    onClick = onCancel,
+                    primary = false,
+                    enabled = !state.sending,
+                    modifier = Modifier.width(120.dp),
+                )
+                Spacer(Modifier.width(10.dp))
+                NeonButton(
+                    text = if (state.sending) "Gönderiliyor…" else "Hileyi Çalıştır",
+                    onClick = onRun,
+                    icon = VCIcons.Bolt,
+                    enabled = selected != null && state.connected && !state.sending,
+                    modifier = Modifier.width(if (landscape) 230.dp else 190.dp),
+                )
+            }
         }
     }
 }
@@ -295,6 +317,78 @@ private fun PanelRow(cheat: Cheat, selected: Boolean, onClick: () -> Unit) {
                 StatusBadge(cheat.testStatus)
             }
         }
+    }
+}
+
+/** Elle Yaz: her tuş basılı tutulduğu sürece oyunda da basılı kalır. */
+@Composable
+private fun ManualTyping(
+    typed: String,
+    targetCode: String?,
+    landscape: Boolean,
+    onClear: () -> Unit,
+    onKey: (Char, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Yazılan: " + typed.ifEmpty { "—" },
+                    color = VC.Cyan, fontFamily = Mono, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    if (targetCode != null) "Yazacağın kod: $targetCode" else "Oynarken kodu harf harf bas (ör. THUGSTOOLS).",
+                    color = VC.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+            NeonChip("Temizle", false, compact = true, onClick = onClear)
+        }
+        Spacer(Modifier.height(6.dp))
+        val rows = listOf("QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
+        Column(
+            Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            rows.forEachIndexed { i, row ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding(horizontal = if (landscape) (i * 22).dp else (i * 10).dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    row.forEach { ch ->
+                        PressKey(ch.toString(), Modifier.weight(1f)) { down -> onKey(ch, down) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PressKey(label: String, modifier: Modifier, onPress: (Boolean) -> Unit) {
+    var pressed by remember { mutableStateOf(false) }
+    val latest by rememberUpdatedState(onPress)
+    Box(
+        modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (pressed) VC.Cyan else VC.Surface2)
+            .border(1.dp, if (pressed) VC.Cyan else VC.Stroke, RoundedCornerShape(9.dp))
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    pressed = true
+                    latest(true)
+                    tryAwaitRelease()
+                    pressed = false
+                    latest(false)
+                })
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (pressed) VC.NavyDeep else VC.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 

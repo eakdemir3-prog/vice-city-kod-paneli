@@ -1,7 +1,9 @@
 package com.eavisionlabs.vckodpaneli.ime
 
 import android.inputmethodservice.InputMethodService
+import android.os.SystemClock
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
@@ -41,8 +43,12 @@ class PanelState {
     var query by mutableStateOf("")
     var category by mutableStateOf<String?>(null)
     var miniKeyboard by mutableStateOf(false)
+    /** Elle Yaz modu: panel klavyesindeki her basış oyuna anında gider. */
+    var manual by mutableStateOf(false)
+    var typed by mutableStateOf("")
 
     fun resetForNewSession() {
+        typed = ""
         selectedId = null
         query = ""
         category = null // varsayılan sekme: Tümü
@@ -107,6 +113,7 @@ class CheatKeyboardService : InputMethodService(),
                         onRun = ::runSelected,
                         onCancel = ::cancelPanel,
                         onSwitchKeyboard = ::switchKeyboard,
+                        onManualKey = ::manualKey,
                     )
                 }
             }
@@ -156,6 +163,31 @@ class CheatKeyboardService : InputMethodService(),
         }
         requestShowSelf(0)
         return ImeBridge.OpenResult.Requested
+    }
+
+    private val manualDownAt = HashMap<Char, Long>()
+
+    /**
+     * Elle Yaz: tuşa basıldığı an KEY_DOWN, parmak kalktığı an KEY_UP gider.
+     * Basılı kalma süresi tamamen kullanıcının parmağı kadardır (gerçek klavye gibi).
+     */
+    private fun manualKey(ch: Char, down: Boolean) {
+        val ic = currentInputConnection
+        if (ic == null) {
+            state.connected = false
+            state.error = "$NO_CONN_PREFIX Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç."
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        if (down) {
+            manualDownAt[ch] = now
+            if (KeySender.sendRaw(ic, ch, KeyEvent.ACTION_DOWN, now, now)) {
+                state.typed = (state.typed + ch.uppercaseChar()).takeLast(40)
+            }
+        } else {
+            val t0 = manualDownAt.remove(ch) ?: now
+            KeySender.sendRaw(ic, ch, KeyEvent.ACTION_UP, t0, now)
+        }
     }
 
     private fun cancelPanel() {
