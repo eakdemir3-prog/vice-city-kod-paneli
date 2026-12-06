@@ -43,10 +43,13 @@ object KeySender {
     }
 
     /** Bağlı fiziksel harf klavyesi varsa onun kimliği, yoksa sanal klavye kimliği. */
-    fun keyboardDeviceId(): Int = InputDevice.getDeviceIds()
-        .mapNotNull { InputDevice.getDevice(it) }
-        .firstOrNull { !it.isVirtual && it.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC }
-        ?.id ?: KeyCharacterMap.VIRTUAL_KEYBOARD
+    fun keyboardDeviceId(): Int {
+        for (id in InputDevice.getDeviceIds()) {
+            val dev: InputDevice = InputDevice.getDevice(id) ?: continue
+            if (!dev.isVirtual && dev.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC) return id
+        }
+        return KeyCharacterMap.VIRTUAL_KEYBOARD
+    }
 
     /**
      * @param connection Gönderim boyunca o anki bağlantıyı döndürür. Bağlantı
