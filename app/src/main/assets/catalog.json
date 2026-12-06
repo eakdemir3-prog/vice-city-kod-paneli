@@ -77,6 +77,11 @@
       "url": "https://upcomer.com/all-gta-vice-city-mobile-cheats-codes"
     },
     {
+      "id": "gtazone-mobile",
+      "title": "GTA-Zone — GTA Vice City Cheat Codes (mobil notları)",
+      "url": "https://gta-zone.com/news/gta-vice-city-cheat-codes/"
+    },
+    {
       "id": "gamuters-android",
       "title": "Gamuters — GTA Vice City Cheats (Android bölümü)",
       "url": "https://gamuters.com/gaming/gta/gta-vice-city-cheats-for-pc-playstation-android-and-xbox/"
@@ -206,11 +211,12 @@
         "sportskeeda-android",
         "upcomer-mobile",
         "esports-android",
+        "gtazone-mobile",
         "gamefaqs-android",
         "cheatsguru-android"
       ],
       "testStatus": "TEST_BEKLIYOR",
-      "versionNote": "Kaynaklar etkiyi farklı anlatıyor: PC listeleri seviyeyi sıfırladığını, bazı Android rehberleri düşürdüğünü yazıyor."
+      "versionNote": "Mobil sürümde yalnızca iki yıldız sildiği bildiriliyor; PC listeleri tamamen sıfırladığını yazıyor."
     },
     {
       "id": "youwonttakemealive",
@@ -258,11 +264,12 @@
         "sportskeeda-android",
         "upcomer-mobile",
         "esports-android",
+        "gtazone-mobile",
         "gamefaqs-android",
         "cheatsguru-android"
       ],
       "testStatus": "TEST_BEKLIYOR",
-      "versionNote": null
+      "versionNote": "Mobil sürümde ilk kullanımda tank yerine Landstalker, sonra rastgele araç verdiği bildiriliyor."
     },
     {
       "id": "travelinstyle",

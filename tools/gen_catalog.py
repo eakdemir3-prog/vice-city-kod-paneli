@@ -21,6 +21,8 @@ SOURCES = {
                             "url": "https://sportskeeda.com/gta/gta-vice-city-cheat-codes-android"},
     "upcomer-mobile": {"title": "Upcomer — GTA Vice City cheats for mobile",
                        "url": "https://upcomer.com/all-gta-vice-city-mobile-cheats-codes"},
+    "gtazone-mobile": {"title": "GTA-Zone — GTA Vice City Cheat Codes (mobil notları)",
+                       "url": "https://gta-zone.com/news/gta-vice-city-cheat-codes/"},
     "gamuters-android": {"title": "Gamuters — GTA Vice City Cheats (Android bölümü)",
                          "url": "https://gamuters.com/gaming/gta/gta-vice-city-cheats-for-pc-playstation-android-and-xbox/"},
 }
@@ -33,6 +35,7 @@ LISTS = {
     "gamefaqs-android": "FIGHTFIGHTFIGHT FANNYMAGNET LIFEISPASSINGMEBY MIAMITRAFFIC GREENLIGHT IWANTITPAINTEDBLACK WHEELSAREALLINEED AHAIRDRESSERSCAR",
     "chaptercheats-android": "GREENLIGHT PRECIOUSPROTECTION GRIPISEVERYTHING CHICKSWITHGUNS IWANTITPAINTEDBLACK TRAVELINSTYLE GETTHEREQUICKLY BETTERTHANWALKING SEAWAYS LOADSOFLITTLETHINGS BIGBANG WELOVEOURDICK COMEFLYWITHME LIFEISPASSINGMEBY ONSPEED",
     "cheatsguru-android": "RUBBISHCAR ROCKANDROLLCAR LIFEISPASSINGMEBY LOADSOFLITTLETHINGS CATSANDDOGS ALOVELYDAY",
+    "gtazone-mobile": "PANZER LEAVEMEALONE",
     "gamuters-android": "COMEFLYWITHME CANTSEEATHING PRECIOUSPROTECTION ASPIRINE GRIPISEVERYTHING ILOOKLIKEHILARY NOBODYLIKESME",
 }
 LISTS = {k: set(v.split()) for k, v in LISTS.items()}
@@ -65,12 +68,13 @@ C = [
     ("NUTTERTOOLS", "silahlar", "Ağır silah seti", "3. silah setini verir: roketatar, minigun gibi ağır silahlar.", [], None),
 
     ("LEAVEMEALONE", "polis", "Aranma seviyesini düşür", "Polis aranma yıldızlarını siler.", [],
-     "Kaynaklar etkiyi farklı anlatıyor: PC listeleri seviyeyi sıfırladığını, bazı Android rehberleri düşürdüğünü yazıyor."),
+     "Mobil sürümde yalnızca iki yıldız sildiği bildiriliyor; PC listeleri tamamen sıfırladığını yazıyor."),
     ("YOUWONTTAKEMEALIVE", "polis", "Aranma seviyesini artır", "Aranma seviyesini iki yıldız yükseltir.", [],
      "PC listeleri +2 yıldız diyor; bazı mobil rehberler en yüksek seviyeye çıkardığını yazıyor."),
     ("CHASESTAT", "polis", "Medya ilgisini göster", "Aranırken (2+ yıldız) ekranda medya ilgisi göstergesini açar.", [], None),
 
-    ("PANZER", "arac_cagirma", "Rhino tankı çağır", "Yanına bir Rhino tankı getirir.", [], None),
+    ("PANZER", "arac_cagirma", "Rhino tankı çağır", "Yanına bir Rhino tankı getirir.", [],
+     "Mobil sürümde ilk kullanımda tank yerine Landstalker, sonra rastgele araç verdiği bildiriliyor."),
     ("TRAVELINSTYLE", "arac_cagirma", "Bloodring Banger (A) çağır", "Bloodring Banger yarış arabasının 1. varyantını getirir.", [], None),
     ("GETTHEREQUICKLY", "arac_cagirma", "Bloodring Banger (B) çağır", "Bloodring Banger yarış arabasının 2. varyantını getirir.", [],
      "Bir Android rehberi bu kodu yalnızca \"Racer\" diye anlatıyor; PC listeleri Bloodring Banger B diyor."),

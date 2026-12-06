@@ -93,6 +93,7 @@ private fun App(prefs: UserPrefs, catalog: Catalog) {
     val ctx = LocalContext.current
     var showSetup by rememberSaveable { mutableStateOf(!prefs.onboardingDone) }
     var status by remember { mutableStateOf(SetupStatus.read(ctx)) }
+    var showKeyTest by rememberSaveable { mutableStateOf(false) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { status = SetupStatus.read(ctx) }
     // Klavye seçici bir iletişim kutusu olduğu için onResume tetiklenmez; durumu periyodik yenile.
@@ -103,7 +104,10 @@ private fun App(prefs: UserPrefs, catalog: Catalog) {
         }
     }
 
-    if (showSetup) {
+    if (showKeyTest) {
+        BackHandler { showKeyTest = false }
+        KeyTestScreen(onBack = { showKeyTest = false })
+    } else if (showSetup) {
         BackHandler(enabled = prefs.onboardingDone) { showSetup = false }
         SetupScreen(
             status = status,
@@ -119,6 +123,7 @@ private fun App(prefs: UserPrefs, catalog: Catalog) {
             prefs = prefs,
             status = status,
             onOpenSetup = { showSetup = true },
+            onOpenKeyTest = { showKeyTest = true },
         )
     }
 }

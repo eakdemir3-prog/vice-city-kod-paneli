@@ -17,7 +17,8 @@ object KeySender {
         HARF_KUCUK("Yöntem 1", "Harf harf metin (küçük harf) — klasik oyun klavyeleri gibi"),
         HARF_BUYUK("Yöntem 2", "Harf harf metin (BÜYÜK harf)"),
         DONANIM("Yöntem 3", "Donanım klavyesi tuş olayları"),
-        SANAL_TUS("Yöntem 4", "Sanal klavye tuş olayları");
+        SANAL_TUS("Yöntem 4", "Sanal klavye tuş olayları"),
+        SHIZUKU("Yöntem 5", "Sistem girişi (Shizuku) — fiziksel klavye gibi");
 
         companion object {
             fun of(i: Int): Mode = entries[i.coerceIn(0, entries.size - 1)]
@@ -59,6 +60,7 @@ object KeySender {
                 Mode.HARF_BUYUK -> ic.commitText(raw.uppercaseChar().toString(), 1)
                 Mode.DONANIM -> sendHardware(ic, raw.lowercaseChar())
                 Mode.SANAL_TUS -> sendSoft(ic, keyCodeFor(raw)!!)
+                Mode.SHIZUKU -> return Result.Failed(index, "Yöntem 5 klavye bağlantısını kullanmaz.")
             }
             if (!ok) return Result.Failed(index, "Bağlantı karakteri kabul etmedi.")
             delay(delayMs)

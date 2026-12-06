@@ -68,6 +68,7 @@ fun MainScreen(
     prefs: UserPrefs,
     status: SetupStatus,
     onOpenSetup: () -> Unit,
+    onOpenKeyTest: () -> Unit,
 ) {
     val ctx = LocalContext.current
     val clipboard = LocalClipboardManager.current
@@ -119,6 +120,7 @@ fun MainScreen(
                 Text("Vice City Kod Paneli", color = VC.Text, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                 Text("${catalog.cheats.size} hile · çevrimdışı katalog", color = VC.Cyan, fontSize = 12.sp)
             }
+            IconTap(VCIcons.Keyboard, "Tuş testi", tint = VC.Pink, onClick = onOpenKeyTest)
             IconTap(VCIcons.Info, "Katalog bilgisi", tint = VC.Muted) { showInfo = true }
             IconTap(VCIcons.Wrench, "Kurulum", tint = if (status.coreReady) VC.Muted else VC.Amber, onClick = onOpenSetup)
         }
