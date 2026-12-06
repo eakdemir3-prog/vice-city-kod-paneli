@@ -30,6 +30,16 @@ class UserPrefs private constructor(context: Context) {
         get() = prefs.getLong(KEY_DELAY, 45L)
         set(value) = prefs.edit().putLong(KEY_DELAY, value.coerceIn(10L, 250L)).apply()
 
+    private val _sendMode = MutableStateFlow(prefs.getInt(KEY_MODE, 0).coerceIn(0, SEND_MODE_COUNT - 1))
+    /** Gönderim yöntemi: 0..3 (KeySender.Mode sırası). */
+    val sendMode: StateFlow<Int> = _sendMode.asStateFlow()
+
+    fun setSendMode(mode: Int) {
+        val m = ((mode % SEND_MODE_COUNT) + SEND_MODE_COUNT) % SEND_MODE_COUNT
+        _sendMode.value = m
+        prefs.edit().putInt(KEY_MODE, m).apply()
+    }
+
     fun toggleFavorite(id: String) {
         val next = _favorites.value.toMutableSet().apply { if (!add(id)) remove(id) }
         _favorites.value = next
@@ -59,6 +69,8 @@ class UserPrefs private constructor(context: Context) {
         private const val KEY_RECENTS = "recents"
         private const val KEY_ONBOARDING = "onboarding_done"
         private const val KEY_DELAY = "key_delay_ms"
+        private const val KEY_MODE = "send_mode"
+        const val SEND_MODE_COUNT = 4
         private const val MAX_RECENTS = 15
 
         @Volatile

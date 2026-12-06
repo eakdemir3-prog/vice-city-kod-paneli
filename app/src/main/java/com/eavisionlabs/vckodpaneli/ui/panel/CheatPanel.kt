@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.eavisionlabs.vckodpaneli.data.Catalog
 import com.eavisionlabs.vckodpaneli.data.Cheat
 import com.eavisionlabs.vckodpaneli.data.UserPrefs
+import com.eavisionlabs.vckodpaneli.ime.KeySender
 import com.eavisionlabs.vckodpaneli.ime.PanelState
 import com.eavisionlabs.vckodpaneli.ui.components.CategoryChips
 import com.eavisionlabs.vckodpaneli.ui.components.FILTER_FAVORITES
@@ -68,6 +69,7 @@ fun CheatPanel(
     val landscape = cfg.orientation == Configuration.ORIENTATION_LANDSCAPE
     val panelHeight = (cfg.screenHeightDp * if (landscape) 0.86f else 0.58f).dp
     val favorites by prefs.favorites.collectAsState()
+    val sendMode by prefs.sendMode.collectAsState()
 
     val list = remember(state.query, state.category, favorites) {
         if (state.category == FILTER_FAVORITES) {
@@ -183,12 +185,17 @@ fun CheatPanel(
                     Text("Bir hile seç", color = VC.Muted, fontSize = 14.sp)
                 }
             }
+            ModeChip(
+                mode = KeySender.Mode.of(sendMode),
+                onClick = { prefs.setSendMode(sendMode + 1) },
+            )
+            Spacer(Modifier.width(10.dp))
             NeonButton(
                 text = "İptal",
                 onClick = onCancel,
                 primary = false,
                 enabled = !state.sending,
-                modifier = Modifier.width(120.dp),
+                modifier = Modifier.width(100.dp),
             )
             Spacer(Modifier.width(10.dp))
             NeonButton(
@@ -199,6 +206,25 @@ fun CheatPanel(
                 modifier = Modifier.width(if (landscape) 230.dp else 190.dp),
             )
         }
+    }
+}
+
+@Composable
+private fun ModeChip(mode: KeySender.Mode, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        Modifier
+            .height(52.dp)
+            .clip(shape)
+            .background(VC.PinkDim.copy(alpha = 0.6f))
+            .border(1.dp, VC.Pink, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(mode.label, color = VC.Text, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text("değiştir ⇄", color = VC.Pink, fontSize = 10.sp)
     }
 }
 

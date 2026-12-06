@@ -181,7 +181,8 @@ class CheatKeyboardService : InputMethodService(),
         state.sending = true
         state.error = null
         scope.launch {
-            val result = KeySender.send(cheat.code, prefs.keyDelayMs) { currentInputConnection }
+            val mode = KeySender.Mode.of(prefs.sendMode.value)
+            val result = KeySender.send(cheat.code, prefs.keyDelayMs, mode) { currentInputConnection }
             state.sending = false
             when (result) {
                 is KeySender.Result.Sent -> {
@@ -190,7 +191,7 @@ class CheatKeyboardService : InputMethodService(),
                     mainHandler.post {
                         Toast.makeText(
                             applicationContext,
-                            "Kod gönderildi: ${cheat.code}\nEtkisini oyunda kontrol et.",
+                            "Kod gönderildi: ${cheat.code} (${mode.label})\nOyunda hile mesajı çıkmadıysa paneldeki yöntemi değiştir.",
                             Toast.LENGTH_SHORT,
                         ).show()
                     }
