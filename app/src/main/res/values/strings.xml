@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vice City Kod Paneli</string>
+    <string name="ime_name">VC Kod Paneli (Klavye)</string>
+    <string name="ime_subtype">Türkçe — Hile paneli</string>
+    <string name="notif_channel">Oyun içi kısayol</string>
+    <string name="notif_title">VC Kod Paneli hazır</string>
+    <string name="notif_text">Oyundaki VC düğmesine dokun ya da buradan paneli aç.</string>
+    <string name="notif_action_open">Paneli Aç</string>
+    <string name="notif_action_stop">Kapat</string>
+</resources>

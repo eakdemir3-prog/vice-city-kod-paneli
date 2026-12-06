@@ -1,0 +1,50 @@
+name: Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Katalog doğrulama
+        run: python3 tools/gen_catalog.py /tmp/catalog.json && cmp -s /tmp/catalog.json app/src/main/assets/catalog.json || (echo "catalog.json güncel değil" && exit 1)
+
+      - name: APK derle
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug lintDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViceCityKodPaneli-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-raporu
+          path: app/build/reports/lint-results-debug.html
+
+      - name: APK'yı sürüm olarak yayınla (telefondan kolay indirme)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Vice City Kod Paneli ${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk

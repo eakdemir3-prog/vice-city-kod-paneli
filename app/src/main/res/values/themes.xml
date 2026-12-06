@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="navy">#FF0A0F24</color>
+    <color name="neon_cyan">#FF22F1E3</color>
+    <color name="neon_pink">#FFFF3EA5</color>
+    <style name="Theme.VCKodPaneli" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/navy</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy</item>
+    </style>
+</resources>

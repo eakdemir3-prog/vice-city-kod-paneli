@@ -1,0 +1,1078 @@
+{
+  "game": "GTA Vice City 10th Anniversary (Android)",
+  "targetPackage": "com.rockstargames.gtavc",
+  "catalogVersion": 1,
+  "categories": [
+    {
+      "id": "can_zirh",
+      "name": "Can ve Zırh"
+    },
+    {
+      "id": "silahlar",
+      "name": "Silahlar"
+    },
+    {
+      "id": "polis",
+      "name": "Polis"
+    },
+    {
+      "id": "arac_cagirma",
+      "name": "Araç Çağırma"
+    },
+    {
+      "id": "surus_trafik",
+      "name": "Sürüş ve Trafik"
+    },
+    {
+      "id": "hava",
+      "name": "Hava"
+    },
+    {
+      "id": "saat_hiz",
+      "name": "Saat ve Oyun Hızı"
+    },
+    {
+      "id": "yayalar",
+      "name": "Yayalar"
+    },
+    {
+      "id": "gorunum",
+      "name": "Karakter Görünümü"
+    }
+  ],
+  "sources": [
+    {
+      "id": "vandal-pc",
+      "title": "Vandal — GTA Vice City PC Cheats (Klasik + Definitive ayrımı)",
+      "url": "https://vandal.elespanol.com/en/grand-theft-auto-vice-city/grand-theft-auto-vice-city-pc-cheats.html"
+    },
+    {
+      "id": "gamefaqs-android",
+      "title": "GameFAQs — Vice City 10th Anniversary Edition (Android) Cheats",
+      "url": "https://gamefaqs.gamespot.com/android/688109-grand-theft-auto-vice-city-10th-anniversary-edition/cheats"
+    },
+    {
+      "id": "cheatsguru-android",
+      "title": "CheatsGuru — Vice City 10th Anniversary Edition (Android)",
+      "url": "https://www.cheatsguru.com/android/grand_theft_auto_vice_city_10th_anniversary_edition/cheats/2197270.htm"
+    },
+    {
+      "id": "chaptercheats-android",
+      "title": "ChapterCheats — Keyboard Cheat mode (Android 10th Anniversary)",
+      "url": "https://www.chaptercheats.com/cheat/android/112507/grand-theft-auto-vice-city-10th-anniversary-edition/code/17856"
+    },
+    {
+      "id": "esports-android",
+      "title": "esports.net — GTA Vice City Cheat Codes for Android",
+      "url": "https://www.esports.net/wiki/guides/gta-vice-city-cheat-codes-android"
+    },
+    {
+      "id": "sportskeeda-android",
+      "title": "Sportskeeda — GTA Vice City mobile cheats (Android)",
+      "url": "https://sportskeeda.com/gta/gta-vice-city-cheat-codes-android"
+    },
+    {
+      "id": "upcomer-mobile",
+      "title": "Upcomer — GTA Vice City cheats for mobile",
+      "url": "https://upcomer.com/all-gta-vice-city-mobile-cheats-codes"
+    },
+    {
+      "id": "gamuters-android",
+      "title": "Gamuters — GTA Vice City Cheats (Android bölümü)",
+      "url": "https://gamuters.com/gaming/gta/gta-vice-city-cheats-for-pc-playstation-android-and-xbox/"
+    }
+  ],
+  "cheats": [
+    {
+      "id": "aspirine",
+      "name": "Canı doldur",
+      "code": "ASPIRINE",
+      "aliases": [],
+      "description": "Canı tamamen doldurur; araçtaysan aracı da onarır.",
+      "category": "can_zirh",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "preciousprotection",
+      "name": "Tam zırh",
+      "code": "PRECIOUSPROTECTION",
+      "aliases": [],
+      "description": "Zırhı tamamen doldurur.",
+      "category": "can_zirh",
+      "sources": [
+        "vandal-pc",
+        "upcomer-mobile",
+        "esports-android",
+        "chaptercheats-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "icanttakeitanymore",
+      "name": "Karakteri öldür",
+      "code": "ICANTTAKEITANYMORE",
+      "aliases": [
+        "CANTTAKEITANYMORE"
+      ],
+      "description": "Tommy anında ölür; hastaneden yeniden başlarsın.",
+      "category": "can_zirh",
+      "sources": [
+        "vandal-pc",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Bazı mobil rehberler kodu baştaki I olmadan (CANTTAKEITANYMORE) yazıyor. PC listelerindeki tam yazım gönderilir."
+    },
+    {
+      "id": "thugstools",
+      "name": "Hafif silah seti",
+      "code": "THUGSTOOLS",
+      "aliases": [],
+      "description": "1. silah setini verir: yakın dövüş silahı, tabanca ve temel silahlar.",
+      "category": "silahlar",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "professionaltools",
+      "name": "Orta silah seti",
+      "code": "PROFESSIONALTOOLS",
+      "aliases": [],
+      "description": "2. silah setini verir: daha güçlü tabanca, tüfek ve otomatik silahlar.",
+      "category": "silahlar",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "nuttertools",
+      "name": "Ağır silah seti",
+      "code": "NUTTERTOOLS",
+      "aliases": [],
+      "description": "3. silah setini verir: roketatar, minigun gibi ağır silahlar.",
+      "category": "silahlar",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "leavemealone",
+      "name": "Aranma seviyesini düşür",
+      "code": "LEAVEMEALONE",
+      "aliases": [],
+      "description": "Polis aranma yıldızlarını siler.",
+      "category": "polis",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Kaynaklar etkiyi farklı anlatıyor: PC listeleri seviyeyi sıfırladığını, bazı Android rehberleri düşürdüğünü yazıyor."
+    },
+    {
+      "id": "youwonttakemealive",
+      "name": "Aranma seviyesini artır",
+      "code": "YOUWONTTAKEMEALIVE",
+      "aliases": [],
+      "description": "Aranma seviyesini iki yıldız yükseltir.",
+      "category": "polis",
+      "sources": [
+        "vandal-pc",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "PC listeleri +2 yıldız diyor; bazı mobil rehberler en yüksek seviyeye çıkardığını yazıyor."
+    },
+    {
+      "id": "chasestat",
+      "name": "Medya ilgisini göster",
+      "code": "CHASESTAT",
+      "aliases": [],
+      "description": "Aranırken (2+ yıldız) ekranda medya ilgisi göstergesini açar.",
+      "category": "polis",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "panzer",
+      "name": "Rhino tankı çağır",
+      "code": "PANZER",
+      "aliases": [],
+      "description": "Yanına bir Rhino tankı getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "travelinstyle",
+      "name": "Bloodring Banger (A) çağır",
+      "code": "TRAVELINSTYLE",
+      "aliases": [],
+      "description": "Bloodring Banger yarış arabasının 1. varyantını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "gettherequickly",
+      "name": "Bloodring Banger (B) çağır",
+      "code": "GETTHEREQUICKLY",
+      "aliases": [],
+      "description": "Bloodring Banger yarış arabasının 2. varyantını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Bir Android rehberi bu kodu yalnızca \"Racer\" diye anlatıyor; PC listeleri Bloodring Banger B diyor."
+    },
+    {
+      "id": "betterthanwalking",
+      "name": "Caddy çağır",
+      "code": "BETTERTHANWALKING",
+      "aliases": [],
+      "description": "Golf arabası (Caddy) getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "getthereveryfastindeed",
+      "name": "Hotring Racer (A) çağır",
+      "code": "GETTHEREVERYFASTINDEED",
+      "aliases": [],
+      "description": "Hotring Racer yarış arabasının 1. varyantını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "getthereamazinglyfast",
+      "name": "Hotring Racer (B) çağır",
+      "code": "GETTHEREAMAZINGLYFAST",
+      "aliases": [],
+      "description": "Hotring Racer yarış arabasının 2. varyantını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "thelastride",
+      "name": "Cenaze arabası çağır",
+      "code": "THELASTRIDE",
+      "aliases": [],
+      "description": "Romero's Hearse cenaze arabasını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "gettherefast",
+      "name": "Sabre Turbo çağır",
+      "code": "GETTHEREFAST",
+      "aliases": [],
+      "description": "Sabre Turbo kas arabasını getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "rubbishcar",
+      "name": "Çöp kamyonu çağır",
+      "code": "RUBBISHCAR",
+      "aliases": [],
+      "description": "Trashmaster çöp kamyonunu getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "cheatsguru-android",
+        "gamefaqs-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "rockandrollcar",
+      "name": "Love Fist limuzini çağır",
+      "code": "ROCKANDROLLCAR",
+      "aliases": [],
+      "description": "Love Fist grubunun limuzinini getirir.",
+      "category": "arac_cagirma",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "cheatsguru-android",
+        "gamefaqs-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "bigbang",
+      "name": "Araçları patlat",
+      "code": "BIGBANG",
+      "aliases": [],
+      "description": "Yakındaki tüm araçları patlatır.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "gripiseverything",
+      "name": "Kusursuz yol tutuşu",
+      "code": "GRIPISEVERYTHING",
+      "aliases": [],
+      "description": "Araçların yol tutuşunu ve yönetimini iyileştirir.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "chaptercheats-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "seaways",
+      "name": "Arabalar suda gitsin",
+      "code": "SEAWAYS",
+      "aliases": [],
+      "description": "Arabalar suyun üstünde gidebilir.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "comeflywithme",
+      "name": "Arabalar uçsun",
+      "code": "COMEFLYWITHME",
+      "aliases": [],
+      "description": "Arabalar hızlanınca havalanıp uçabilir.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "upcomer-mobile",
+        "esports-android",
+        "chaptercheats-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "airship",
+      "name": "Tekneler uçsun",
+      "code": "AIRSHIP",
+      "aliases": [],
+      "description": "Tekneler hızlanınca havalanıp uçabilir.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "loadsoflittlethings",
+      "name": "Büyük tekerlekler",
+      "code": "LOADSOFLITTLETHINGS",
+      "aliases": [],
+      "description": "Spor arabaların tekerleklerini büyütür, bazı araçları değiştirir.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "chaptercheats-android",
+        "cheatsguru-android",
+        "gamefaqs-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "miamitraffic",
+      "name": "Agresif trafik",
+      "code": "MIAMITRAFFIC",
+      "aliases": [],
+      "description": "Yeni trafik daha hızlı ve saldırgan sürer.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "iwantitpaintedblack",
+      "name": "Siyah trafik",
+      "code": "IWANTITPAINTEDBLACK",
+      "aliases": [],
+      "description": "Yeni çıkan trafik araçları siyah olur.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "chaptercheats-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "ahairdresserscar",
+      "name": "Pembe trafik",
+      "code": "AHAIRDRESSERSCAR",
+      "aliases": [],
+      "description": "Yeni çıkan trafik araçları pembe olur.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "greenlight",
+      "name": "Işıklar hep yeşil",
+      "code": "GREENLIGHT",
+      "aliases": [],
+      "description": "Trafik ışıkları sürekli yeşil yanar.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "chaptercheats-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "wheelsareallineed",
+      "name": "Görünmez araçlar",
+      "code": "WHEELSAREALLINEED",
+      "aliases": [],
+      "description": "Araç gövdeleri kaybolur, yalnızca tekerlekler görünür.",
+      "category": "surus_trafik",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Klasik PC sürümüne ait kod; bazı Android listelerinde geçiyor, bazılarında geçmiyor. Android'deki etkisi kaynaklarda ayrıca doğrulanmamış."
+    },
+    {
+      "id": "fannymagnet",
+      "name": "Kadınlar seni takip etsin",
+      "code": "FANNYMAGNET",
+      "aliases": [],
+      "description": "Bazı kadın yayalar Tommy'nin peşinden gelir.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "chickswithguns",
+      "name": "Silahlı kadın çete",
+      "code": "CHICKSWITHGUNS",
+      "aliases": [],
+      "description": "Vercetti çetesinin yerine silahlı kadınlar gelir.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "ourgodgivenrighttobeararms",
+      "name": "Silahlı yayalar",
+      "code": "OURGODGIVENRIGHTTOBEARARMS",
+      "aliases": [],
+      "description": "Yeni çıkan yayalar silah taşır.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "nobodylikesme",
+      "name": "Yayalar saldırsın",
+      "code": "NOBODYLIKESME",
+      "aliases": [],
+      "description": "Yayalar Tommy'ye saldırır. Kayıt yüklenene kadar geri alınamaz.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "fightfightfight",
+      "name": "Yaya isyanı",
+      "code": "FIGHTFIGHTFIGHT",
+      "aliases": [],
+      "description": "Yayalar birbirine saldırır. Kayıt yüklenene kadar geri alınamaz.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "hopingirl",
+      "name": "Yaya arabana binsin",
+      "code": "HOPINGIRL",
+      "aliases": [],
+      "description": "Yakındaki bir yaya arabana yolcu olarak biner.",
+      "category": "yayalar",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Klasik PC sürümüne ait kod; mobil hile listelerinin çoğunda geçmiyor. Android'deki etkisi kaynaklarda ayrıca doğrulanmamış."
+    },
+    {
+      "id": "stilllikedressingup",
+      "name": "Rastgele kılık",
+      "code": "STILLLIKEDRESSINGUP",
+      "aliases": [],
+      "description": "Tommy rastgele bir yaya görünümüne geçer.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "iwantbigtits",
+      "name": "Candy Suxxx görünümü",
+      "code": "IWANTBIGTITS",
+      "aliases": [],
+      "description": "Candy Suxxx olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "ilooklikehilary",
+      "name": "Hilary King görünümü",
+      "code": "ILOOKLIKEHILARY",
+      "aliases": [],
+      "description": "Hilary King olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "looklikelance",
+      "name": "Lance Vance görünümü",
+      "code": "LOOKLIKELANCE",
+      "aliases": [],
+      "description": "Lance Vance olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "weloveourdick",
+      "name": "Dick (Love Fist) görünümü",
+      "code": "WELOVEOURDICK",
+      "aliases": [],
+      "description": "Love Fist grubundan Dick olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "mysonisalawyer",
+      "name": "Ken Rosenberg görünümü",
+      "code": "MYSONISALAWYER",
+      "aliases": [],
+      "description": "Ken Rosenberg olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "rockandrollman",
+      "name": "Jezz Torrent görünümü",
+      "code": "ROCKANDROLLMAN",
+      "aliases": [],
+      "description": "Love Fist solisti Jezz Torrent olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "foxylittlething",
+      "name": "Mercedes Cortez görünümü",
+      "code": "FOXYLITTLETHING",
+      "aliases": [],
+      "description": "Mercedes Cortez olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "onearmedbandit",
+      "name": "Phil Cassidy görünümü",
+      "code": "ONEARMEDBANDIT",
+      "aliases": [],
+      "description": "Phil Cassidy olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "cheatshavebeencracked",
+      "name": "Ricardo Diaz görünümü",
+      "code": "CHEATSHAVEBEENCRACKED",
+      "aliases": [],
+      "description": "Ricardo Diaz olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "idonthavethemoneysonny",
+      "name": "Sonny Forelli görünümü",
+      "code": "IDONTHAVETHEMONEYSONNY",
+      "aliases": [],
+      "description": "Sonny Forelli olarak oynarsın.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "deepfriedmarsbars",
+      "name": "Kilolu Tommy",
+      "code": "DEEPFRIEDMARSBARS",
+      "aliases": [],
+      "description": "Tommy'nin kolları ve bacakları kalınlaşır.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Klasik PC sürümüne ait kod; mobil hile listelerinin çoğunda geçmiyor. Android'deki etkisi kaynaklarda ayrıca doğrulanmamış."
+    },
+    {
+      "id": "programmer",
+      "name": "Zayıf Tommy",
+      "code": "PROGRAMMER",
+      "aliases": [],
+      "description": "Tommy'nin kolları ve bacakları incelir.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Klasik PC sürümüne ait kod; mobil hile listelerinin çoğunda geçmiyor. Android'deki etkisi kaynaklarda ayrıca doğrulanmamış."
+    },
+    {
+      "id": "certaindeath",
+      "name": "Sigara içen Tommy",
+      "code": "CERTAINDEATH",
+      "aliases": [],
+      "description": "Tommy ağzında sigarayla görünür.",
+      "category": "gorunum",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Klasik PC sürümüne ait kod; mobil hile listelerinin çoğunda geçmiyor. Android'deki etkisi kaynaklarda ayrıca doğrulanmamış."
+    },
+    {
+      "id": "alovelyday",
+      "name": "Pırıl pırıl güneş",
+      "code": "ALOVELYDAY",
+      "aliases": [],
+      "description": "Havayı çok güneşli yapar.",
+      "category": "hava",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "cheatsguru-android",
+        "gamefaqs-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "apleasantday",
+      "name": "Güzel hava",
+      "code": "APLEASANTDAY",
+      "aliases": [],
+      "description": "Güneşli ya da hafif bulutlu hava.",
+      "category": "hava",
+      "sources": [
+        "vandal-pc",
+        "sportskeeda-android",
+        "upcomer-mobile",
+        "esports-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": "Kaynaklar etkiyi \"güzel hava\", \"hafif bulutlu\" ve \"kapalı\" olarak farklı anlatıyor."
+    },
+    {
+      "id": "abitdrieg",
+      "name": "Bulutlu hava",
+      "code": "ABITDRIEG",
+      "aliases": [],
+      "description": "Havayı bulutlu/kapalı yapar.",
+      "category": "hava",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "cantseeathing",
+      "name": "Sisli hava",
+      "code": "CANTSEEATHING",
+      "aliases": [],
+      "description": "Havayı sisli yapar.",
+      "category": "hava",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "gamuters-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "catsanddogs",
+      "name": "Yağmur ve fırtına",
+      "code": "CATSANDDOGS",
+      "aliases": [],
+      "description": "Yağmurlu, fırtınalı hava getirir.",
+      "category": "hava",
+      "sources": [
+        "vandal-pc",
+        "esports-android",
+        "cheatsguru-android",
+        "gamefaqs-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "lifeispassingmeby",
+      "name": "Saat hızlansın",
+      "code": "LIFEISPASSINGMEBY",
+      "aliases": [],
+      "description": "Oyun içi saat daha hızlı ilerler.",
+      "category": "saat_hiz",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "chaptercheats-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "onspeed",
+      "name": "Oyunu hızlandır",
+      "code": "ONSPEED",
+      "aliases": [],
+      "description": "Oyunun genel hızını artırır.",
+      "category": "saat_hiz",
+      "sources": [
+        "vandal-pc",
+        "chaptercheats-android",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    },
+    {
+      "id": "booooooring",
+      "name": "Oyunu yavaşlat",
+      "code": "BOOOOOORING",
+      "aliases": [],
+      "description": "Oyunun genel hızını düşürür (6 adet O).",
+      "category": "saat_hiz",
+      "sources": [
+        "vandal-pc",
+        "gamefaqs-android",
+        "cheatsguru-android"
+      ],
+      "testStatus": "TEST_BEKLIYOR",
+      "versionNote": null
+    }
+  ],
+  "excluded": [
+    {
+      "code": "YOUCANTLEAVEMEALONE",
+      "reason": "Definitive Edition'a özel (ölümsüzlük)."
+    },
+    {
+      "code": "EXPANDDOME",
+      "reason": "Definitive Edition'a özel (büyük kafa)."
+    },
+    {
+      "code": "FLYINGWAYS",
+      "reason": "Definitive Edition'a özel (Skimmer). Bir Android rehberi listeliyor ama DE kodu."
+    },
+    {
+      "code": "AMERICAHELICOPTER",
+      "reason": "Definitive Edition'a özel (Hunter). Bir Android rehberi listeliyor ama DE kodu."
+    },
+    {
+      "code": "KANGAROO",
+      "reason": "Vice City kodu olarak belgelenmemiş; yalnızca bir mobil rehberde geçiyor."
+    },
+    {
+      "code": "NOTHINGENDS",
+      "reason": "Vice City kod listelerinde yok; doğrulanamadı."
+    },
+    {
+      "code": "GIVEUSPOWERTOREVENGE, WOWPOWER, JUSTALITTLEFASTER, WORLDISMAD, BANG, MEGASPEED",
+      "reason": "Tek bir blog listesinde geçiyor, PC/Android kod listeleriyle örtüşmüyor; doğrulanamadı."
+    }
+  ]
+}

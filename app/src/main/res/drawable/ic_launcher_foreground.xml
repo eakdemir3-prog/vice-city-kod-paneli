@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- tuş kapağı çerçevesi -->
+    <path android:strokeColor="#22F1E3" android:strokeWidth="4"
+        android:fillColor="#141C40"
+        android:pathData="M38,32 L70,32 Q78,32 78,40 L78,68 Q78,76 70,76 L38,76 Q30,76 30,68 L30,40 Q30,32 38,32 Z" />
+    <!-- alt gölge çizgisi -->
+    <path android:strokeColor="#FF3EA5" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M36,82 L72,82" />
+    <!-- şimşek -->
+    <path android:fillColor="#FF3EA5"
+        android:pathData="M57,38 L43,57 L52,57 L48,70 L63,50 L54,50 Z" />
+</vector>
