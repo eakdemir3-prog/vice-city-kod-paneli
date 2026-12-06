@@ -32,8 +32,11 @@ data class SetupStatus(
             val myComponent = ComponentName(context, CheatKeyboardService::class.java)
             val enabled = imm.enabledInputMethodList.any { it.component == myComponent }
             val current = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-            val selected = current != null &&
+            val bySetting = current != null &&
                 ComponentName.unflattenFromString(current) == myComponent
+            val byImm = Build.VERSION.SDK_INT >= 34 &&
+                imm.currentInputMethodInfo?.component == myComponent
+            val selected = bySetting || byImm
             val notif = Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED

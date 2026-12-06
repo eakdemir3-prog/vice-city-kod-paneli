@@ -30,7 +30,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.eavisionlabs.vckodpaneli.ui.theme.Mono
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +64,16 @@ import com.eavisionlabs.vckodpaneli.ui.theme.VCTheme
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    override fun onResume() {
+        super.onResume()
+        FloatingButtonService.setBubbleVisible(false)
+    }
+
+    override fun onPause() {
+        FloatingButtonService.setBubbleVisible(true)
+        super.onPause()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = UserPrefs.get(this)
@@ -136,14 +152,7 @@ private fun SetupScreen(status: SetupStatus, onRefresh: () -> Unit, onDone: () -
             action = "Klavye Ayarlarını Aç",
         ) { ctx.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
 
-        StepCard(
-            number = 2, title = "Klavyeyi seç", done = status.keyboardSelected,
-            text = "Listeden \"VC Kod Paneli\"ni seç. Oyunda panel yalnızca bu klavye seçiliyken açılır. " +
-                "Oyun bitince paneldeki ⇄ düğmesiyle ya da buradan eski klavyene dönebilirsin.",
-            action = "Klavye Seç", enabled = status.keyboardEnabled,
-        ) {
-            ctx.getSystemService(InputMethodManager::class.java).showInputMethodPicker()
-        }
+        KeyboardSelectStep(status, onRefresh)
 
         StepCard(
             number = 3, title = "Oyun üstü düğmeye izin ver", done = status.overlayAllowed,
@@ -195,6 +204,101 @@ private fun SetupScreen(status: SetupStatus, onRefresh: () -> Unit, onDone: () -
             height = 56.dp,
         )
         Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun KeyboardSelectStep(status: SetupStatus, onRefresh: () -> Unit) {
+    val ctx = LocalContext.current
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    var test by remember { mutableStateOf("") }
+    var askPicker by remember { mutableStateOf(0) }
+
+    // Bazı telefonlarda (Xiaomi/HyperOS vb.) seçici yalnızca bir yazı alanı odaktayken açılır.
+    LaunchedEffect(askPicker) {
+        if (askPicker == 0) return@LaunchedEffect
+        focus.requestFocus()
+        keyboard?.show()
+        delay(450)
+        ctx.getSystemService(InputMethodManager::class.java).showInputMethodPicker()
+        delay(1500)
+        onRefresh()
+    }
+
+    val shape = RoundedCornerShape(16.dp)
+    val done = status.keyboardSelected
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(VC.Surface)
+            .border(1.dp, if (done) VC.Green.copy(alpha = 0.7f) else VC.Stroke, shape)
+            .padding(16.dp),
+    ) {
+        StepHeader(2, "Klavyeyi seç", done)
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (done) {
+                "Seçili. Test et: aşağıdaki alana dokun, hile paneli açılmalı. ASPIRINE'i seçip \"Hileyi Çalıştır\"a bas; alanda \"aspirine\" yazmalı."
+            } else {
+                "\"Klavye Seç\"e bas, açılan listede \"VC Kod Paneli\"ni işaretle.\n\n" +
+                    "Liste açılmazsa: aşağıdaki test alanına dokun, klavye açılınca ekranın altındaki ⌨ klavye " +
+                    "simgesine (ya da klavyedeki 🌐 tuşuna basılı tut) dokunup \"VC Kod Paneli\"ni seç."
+            },
+            color = VC.Muted, fontSize = 14.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        OutlinedTextField(
+            value = test,
+            onValueChange = { test = it },
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
+            singleLine = true,
+            label = { Text("Test alanı", color = VC.Muted) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = VC.Cyan,
+                unfocusedBorderColor = VC.Stroke,
+                focusedTextColor = VC.Cyan,
+                unfocusedTextColor = VC.Cyan,
+                cursorColor = VC.Pink,
+            ),
+            textStyle = androidx.compose.ui.text.TextStyle(fontFamily = Mono, fontSize = 16.sp),
+        )
+        Spacer(Modifier.height(12.dp))
+        NeonButton(
+            text = if (done) "Başka Klavyeye Geç" else "Klavye Seç",
+            onClick = { askPicker++ },
+            enabled = status.keyboardEnabled,
+            primary = !done,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!status.keyboardEnabled) {
+            Text("Önce 1. adımı tamamla.", color = VC.Amber, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+        }
+    }
+}
+
+@Composable
+private fun StepHeader(number: Int, title: String, done: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (done) VC.Green else VC.Surface2),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (done) {
+                androidx.compose.material3.Icon(VCIcons.Check, null, tint = VC.NavyDeep, modifier = Modifier.size(20.dp))
+            } else {
+                Text("$number", color = VC.Cyan, fontWeight = FontWeight.ExtraBold)
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = VC.Text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(if (done) "Tamam" else "Bekliyor", color = if (done) VC.Green else VC.Amber, fontSize = 12.sp)
+        }
     }
 }
 

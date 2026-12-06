@@ -153,13 +153,16 @@ class FloatingButtonService : Service() {
                 else -> false
             }
         }
+        view.visibility = if (bubbleVisible) View.VISIBLE else View.GONE
         wm.addView(view, params)
         bubble = view
+        instance = this
     }
 
     override fun onDestroy() {
         bubble?.let { runCatching { windowManager?.removeView(it) } }
         bubble = null
+        if (instance === this) instance = null
         running = false
         super.onDestroy()
     }
@@ -172,6 +175,16 @@ class FloatingButtonService : Service() {
         @Volatile
         var running: Boolean = false
             private set
+
+        @Volatile
+        private var instance: FloatingButtonService? = null
+        private var bubbleVisible = true
+
+        /** Ana uygulama öndeyken düğme içeriğin üstünü kapatmasın. */
+        fun setBubbleVisible(visible: Boolean) {
+            bubbleVisible = visible
+            instance?.bubble?.visibility = if (visible) View.VISIBLE else View.GONE
+        }
 
         fun start(context: Context) {
             val i = Intent(context, FloatingButtonService::class.java)
