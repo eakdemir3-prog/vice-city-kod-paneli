@@ -69,8 +69,8 @@ class UserPrefs private constructor(context: Context) {
         private const val KEY_RECENTS = "recents"
         private const val KEY_ONBOARDING = "onboarding_done"
         private const val KEY_DELAY = "key_delay_ms"
-        private const val KEY_MODE = "send_mode"
-        const val SEND_MODE_COUNT = 5
+        private const val KEY_MODE = "send_mode_v2"
+        const val SEND_MODE_COUNT = 4
         private const val MAX_RECENTS = 15
 
         @Volatile

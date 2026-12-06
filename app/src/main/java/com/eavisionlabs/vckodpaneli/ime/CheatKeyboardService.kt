@@ -173,10 +173,6 @@ class CheatKeyboardService : InputMethodService(),
         if (state.sending) return
         val cheat = state.selectedId?.let { catalog.cheat(it) } ?: return
         val mode = KeySender.Mode.of(prefs.sendMode.value)
-        if (mode == KeySender.Mode.SHIZUKU) {
-            runViaShizuku(cheat.id, cheat.code)
-            return
-        }
         val ic = currentInputConnection
         if (ic == null) {
             state.connected = false
@@ -186,7 +182,7 @@ class CheatKeyboardService : InputMethodService(),
         state.sending = true
         state.error = null
         scope.launch {
-            val result = KeySender.send(cheat.code, prefs.keyDelayMs, mode) { currentInputConnection }
+            val result = KeySender.send(cheat.code, mode) { currentInputConnection }
             state.sending = false
             when (result) {
                 is KeySender.Result.Sent -> {
@@ -209,36 +205,6 @@ class CheatKeyboardService : InputMethodService(),
                             "Kod oyuna tam ulaşmadı; tekrar dene."
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * Yöntem 5: panel kapanır, oyun odakta kalır; tuşlar Shizuku üzerinden sistem
-     * girişi olarak (fiziksel klavye gibi) odaktaki pencereye, yani oyuna gönderilir.
-     */
-    private fun runViaShizuku(id: String, code: String) {
-        val st = ShizukuSender.state()
-        if (st != ShizukuSender.State.READY) {
-            state.error = "Yöntem 5 hazır değil: ${st.message} Uygulamada Tuş Testi ekranından kur."
-            return
-        }
-        state.sending = true
-        state.error = null
-        scope.launch {
-            requestHideSelf(0)
-            kotlinx.coroutines.delay(400) // panel kapanıp oyun girişe dönsün
-            val r = ShizukuSender.typeText(code, prefs.keyDelayMs)
-            state.sending = false
-            if (r.isSuccess) {
-                prefs.addRecent(id)
-                Toast.makeText(applicationContext, "Kod gönderildi: $code (Yöntem 5)", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(
-                    applicationContext,
-                    "Yöntem 5 gönderemedi: ${r.exceptionOrNull()?.message ?: "bilinmeyen hata"}",
-                    Toast.LENGTH_LONG,
-                ).show()
             }
         }
     }

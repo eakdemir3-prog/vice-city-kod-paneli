@@ -2,9 +2,8 @@ package com.eavisionlabs.vckodpaneli.ui.main
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.text.InputType
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -14,21 +13,15 @@ import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,18 +29,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.eavisionlabs.vckodpaneli.ime.ShizukuSender
 import com.eavisionlabs.vckodpaneli.ui.components.IconTap
 import com.eavisionlabs.vckodpaneli.ui.components.NeonButton
 import com.eavisionlabs.vckodpaneli.ui.theme.Mono
 import com.eavisionlabs.vckodpaneli.ui.theme.VC
 import com.eavisionlabs.vckodpaneli.ui.theme.VCIcons
-import kotlinx.coroutines.delay
 
 /**
  * Oyun gibi davranan (metin kutusu olmayan) bir alan. Klavyeden gelen tuşları kaydeder;
@@ -68,15 +58,23 @@ private class KeyProbeView(context: Context, private val onLog: (String) -> Unit
         return BaseInputConnection(this, false)
     }
 
+    private val downAt = HashMap<Int, Long>()
+    private val labels = HashMap<Int, String>()
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (event.repeatCount > 0) return true
         val ch = event.unicodeChar
-        val label = if (ch != 0) ch.toChar().toString() else KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
-        val soft = if (event.flags and KeyEvent.FLAG_SOFT_KEYBOARD != 0) "s" else ""
-        onLog(label + soft)
+        labels[keyCode] = if (ch != 0) ch.toChar().toString() else KeyEvent.keyCodeToString(keyCode).removePrefix("KEYCODE_")
+        downAt[keyCode] = SystemClock.uptimeMillis()
         return true
     }
 
-    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = true
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        val t0 = downAt.remove(keyCode)
+        val held = if (t0 != null) "${SystemClock.uptimeMillis() - t0}" else "?"
+        onLog("${labels.remove(keyCode) ?: keyCode}$held")
+        return true
+    }
 
     override fun onKeyMultiple(keyCode: Int, repeatCount: Int, event: KeyEvent): Boolean {
         onLog("[çoklu:${event.characters}]")
@@ -97,16 +95,7 @@ private class KeyProbeView(context: Context, private val onLog: (String) -> Unit
 
 @Composable
 fun KeyTestScreen(onBack: () -> Unit) {
-    val ctx = LocalContext.current
     val log = remember { mutableStateListOf<String>() }
-    var shizuku by remember { mutableStateOf(ShizukuSender.state()) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            shizuku = ShizukuSender.state()
-        }
-    }
 
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp)) {
@@ -148,53 +137,11 @@ fun KeyTestScreen(onBack: () -> Unit) {
             }
         }
 
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
             InfoCard(
-                "Yöntem 1–4 tuşları klavye uygulaması üzerinden yollar. Vice City bunları okumazsa " +
-                    "Yöntem 5 tuşları sistemin giriş katmanından, fiziksel klavye gibi gönderir. " +
-                    "Bunun için ücretsiz Shizuku uygulaması gerekir."
+                "Harfin yanındaki sayı, tuşun kaç milisaniye basılı kaldığıdır. Vice City kısa basışları " +
+                    "kaçırabilir; harfler burada görünüyor ama oyunda hile çıkmıyorsa Yöntem 2'yi dene."
             )
-            val (label, color) = when (shizuku) {
-                ShizukuSender.State.READY -> "Yöntem 5 hazır" to VC.Green
-                ShizukuSender.State.NO_PERMISSION -> "Shizuku çalışıyor, izin bekleniyor" to VC.Amber
-                ShizukuSender.State.NOT_RUNNING -> "Shizuku çalışmıyor / yüklü değil" to VC.Red
-            }
-            Text(label, color = color, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(
-                "Yöntem 5 kurulumu:\n" +
-                    "1. Shizuku'yu Play Store'dan yükle.\n" +
-                    "2. Ayarlar → Telefon hakkında → MIUI/HyperOS sürümüne 7 kez dokun (Geliştirici seçenekleri açılır).\n" +
-                    "3. Ayarlar → Ek ayarlar → Geliştirici seçenekleri → Kablosuz hata ayıklama'yı aç (Wi-Fi gerekir).\n" +
-                    "4. Shizuku'yu aç → \"Kablosuz hata ayıklama ile başlat\" → Eşleştirme'yi izle.\n" +
-                    "5. Buraya dön → \"Shizuku İzni Ver\".",
-                color = VC.Text, fontSize = 14.sp,
-            )
-            Row {
-                NeonButton(
-                    "Shizuku'yu Yükle",
-                    {
-                        val market = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${ShizukuSender.PACKAGE}"))
-                        val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${ShizukuSender.PACKAGE}"))
-                        runCatching { ctx.startActivity(market) }.onFailure { runCatching { ctx.startActivity(web) } }
-                    },
-                    primary = false, modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                NeonButton(
-                    "Shizuku İzni Ver",
-                    { ShizukuSender.requestPermission() },
-                    enabled = shizuku == ShizukuSender.State.NO_PERMISSION,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
