@@ -2,10 +2,10 @@ package com.eavisionlabs.vckodpaneli.ime
 
 import android.inputmethodservice.InputMethodService
 import android.os.SystemClock
-import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,12 +25,12 @@ import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.eavisionlabs.vckodpaneli.data.Catalog
 import com.eavisionlabs.vckodpaneli.data.CatalogRepository
+import com.eavisionlabs.vckodpaneli.data.SendMethod
 import com.eavisionlabs.vckodpaneli.data.UserPrefs
 import com.eavisionlabs.vckodpaneli.ui.panel.CheatPanel
 import com.eavisionlabs.vckodpaneli.ui.theme.VCTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Panelin klavye servisi tarafından tutulan durumu. */
@@ -43,24 +43,31 @@ class PanelState {
     var query by mutableStateOf("")
     var category by mutableStateOf<String?>(null)
     var miniKeyboard by mutableStateOf(false)
-    /** Elle Yaz modu: panel klavyesindeki her basış oyuna anında gider. */
+    /** Harf Klavyesi: her basış aynı tuş işleviyle oyuna anında gider. */
     var manual by mutableStateOf(false)
     var typed by mutableStateOf("")
 
     fun resetForNewSession() {
-        typed = ""
         selectedId = null
         query = ""
         category = null // varsayılan sekme: Tümü
         miniKeyboard = false
         error = null
         sending = false
+        typed = ""
     }
 }
 
 /**
  * Özel klavye. Klavye açıldığında normal tuşlar yerine
  * "Hangi hileyi çalıştırmak istiyorsun?" panelini gösterir.
+ *
+ * Tuşların gittiği yer: [currentInputConnection]. Vice City'de metin kutusu olmadığı için
+ * bu, Android'in odaktaki oyun penceresine verdiği yedek bağlantıdır; gönderilen tuş
+ * olayları o pencereye iletilir. Panelin arama kutusu kendi iç klavyesini kullanır ve
+ * odağı değiştirmez; bu yüzden bağlantı yalnızca Android onStartInput/onFinishInput/
+ * onBindInput/onUnbindInput çağırdığında değişir. Her değişim [connGen] sayacını artırır
+ * ve günlüğe yazılır; gönderim sırasında sayaç değişirse gönderim durur.
  */
 class CheatKeyboardService : InputMethodService(),
     LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
@@ -81,6 +88,9 @@ class CheatKeyboardService : InputMethodService(),
     lateinit var prefs: UserPrefs
         private set
 
+    /** Giriş bağlantısı her başladığında/bittiğinde artar. */
+    private var connGen = 0
+
     override fun onCreate() {
         super.onCreate()
         savedStateController.performAttach()
@@ -91,6 +101,7 @@ class CheatKeyboardService : InputMethodService(),
         catalog = CatalogRepository.get(this)
         prefs = UserPrefs.get(this)
         ImeBridge.attach(this)
+        SendLog.d("Klavye servisi başladı")
     }
 
     override fun onCreateInputView(): View {
@@ -123,71 +134,77 @@ class CheatKeyboardService : InputMethodService(),
     /** Yatay ekranda tam ekran metin kutusu (extract view) açılmasın. */
     override fun onEvaluateFullscreenMode(): Boolean = false
 
+    // ---- Bağlantı izleme ----
+
+    override fun onBindInput() {
+        super.onBindInput()
+        connectionChanged("onBindInput", currentInputEditorInfo)
+    }
+
+    override fun onUnbindInput() {
+        super.onUnbindInput()
+        connectionChanged("onUnbindInput", null)
+    }
+
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        refreshConnection(attribute)
+        connectionChanged("onStartInput(restarting=$restarting)", attribute)
+    }
+
+    override fun onFinishInput() {
+        super.onFinishInput()
+        connectionChanged("onFinishInput", null)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (!restarting) state.resetForNewSession()
-        refreshConnection(info)
+        SendLog.d("Panel açıldı: hedef=${info?.packageName} bağlantı=${if (currentInputConnection != null) "var" else "YOK"} gen=$connGen")
+        refreshState(info)
     }
 
-    override fun onFinishInput() {
-        super.onFinishInput()
-        refreshConnection(null)
+    override fun onFinishInputView(finishingInput: Boolean) {
+        super.onFinishInputView(finishingInput)
+        SendLog.d("Panel kapandı (finishingInput=$finishingInput) gen=$connGen")
     }
 
-    override fun onBindInput() {
-        super.onBindInput()
-        refreshConnection(currentInputEditorInfo)
+    private fun connectionChanged(why: String, info: EditorInfo?) {
+        connGen++
+        SendLog.d(
+            "Bağlantı değişti: $why gen=$connGen hedef=${info?.packageName ?: currentInputEditorInfo?.packageName} " +
+                "inputType=${info?.inputType} bağlantı=${if (currentInputConnection != null) "var" else "YOK"}"
+        )
+        refreshState(info ?: currentInputEditorInfo)
     }
 
-    override fun onUnbindInput() {
-        super.onUnbindInput()
-        refreshConnection(null)
-    }
-
-    private fun refreshConnection(info: EditorInfo?) {
+    private fun refreshState(info: EditorInfo?) {
         state.connected = currentInputConnection != null
-        state.targetPackage = info?.packageName
+        state.targetPackage = info?.packageName ?: currentInputEditorInfo?.packageName
         if (state.connected && state.error?.startsWith(NO_CONN_PREFIX) == true) state.error = null
     }
 
-    /** Oyun üstündeki düğme ya da bildirimden çağrılır. */
-    fun showPanel(): ImeBridge.OpenResult {
-        if (currentInputConnection == null) {
-            refreshConnection(null)
-            return ImeBridge.OpenResult.NoConnection
+    /** O an geçerli bağlantıyı ve sürüm numarasını sabitler; değişirse null döner. */
+    private fun connectionGuard(): (() -> InputConnection?)? {
+        val ic = currentInputConnection ?: return null
+        val gen = connGen
+        return {
+            val now = currentInputConnection
+            if (now != null && now === ic && connGen == gen) now else null
         }
-        requestShowSelf(0)
-        return ImeBridge.OpenResult.Requested
     }
 
-    private val manualDownAt = HashMap<Char, Long>()
+    // ---- Panel açma/kapama ----
 
-    /**
-     * Elle Yaz: tuşa basıldığı an KEY_DOWN, parmak kalktığı an KEY_UP gider.
-     * Basılı kalma süresi tamamen kullanıcının parmağı kadardır (gerçek klavye gibi).
-     */
-    private fun manualKey(ch: Char, down: Boolean) {
-        val ic = currentInputConnection
-        if (ic == null) {
-            state.connected = false
-            state.error = "$NO_CONN_PREFIX Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç."
-            return
+    /** Oyun üstündeki düğme, bildirim ya da Giriş Testi'nden çağrılır. */
+    fun showPanel(manual: Boolean = false): ImeBridge.OpenResult {
+        if (currentInputConnection == null) {
+            refreshState(null)
+            SendLog.d("Panel açılamadı: giriş bağlantısı yok")
+            return ImeBridge.OpenResult.NoConnection
         }
-        val now = SystemClock.uptimeMillis()
-        if (down) {
-            manualDownAt[ch] = now
-            if (KeySender.sendRaw(ic, ch, KeyEvent.ACTION_DOWN, now, now)) {
-                state.typed = (state.typed + ch.uppercaseChar()).takeLast(40)
-            }
-        } else {
-            val t0 = manualDownAt.remove(ch) ?: now
-            KeySender.sendRaw(ic, ch, KeyEvent.ACTION_UP, t0, now)
-        }
+        state.manual = manual
+        requestShowSelf(0)
+        return ImeBridge.OpenResult.Requested
     }
 
     private fun cancelPanel() {
@@ -199,41 +216,119 @@ class CheatKeyboardService : InputMethodService(),
         if (!switchToNextInputMethod(false)) switchToPreviousInputMethod()
     }
 
+    // ---- Ortak gönderim ----
+
+    /**
+     * Otomatik gönderim (panel ve Giriş Testi aynı işlevi kullanır).
+     * Sonuç yalnızca Android'in olayları kabul edip etmediğini söyler.
+     */
+    suspend fun deliver(code: String, source: String): KeySender.Result {
+        val info = currentInputEditorInfo
+        val guard = connectionGuard()
+        val timing = prefs.autoTiming()
+        SendLog.d(
+            "Gönderim başladı: $code kaynak=$source hedef=${info?.packageName} inputType=${info?.inputType} " +
+                "bağlantı=${if (guard != null) "var" else "YOK"} gen=$connGen zamanlama=$timing"
+        )
+        if (guard == null) return KeySender.Result.Failed(0, code.length, "Etkin giriş bağlantısı yok.")
+        val r = KeySender.sendCode(code, timing, source, guard)
+        SendLog.d(
+            when (r) {
+                is KeySender.Result.Delivered -> "Gönderim bitti: $code — Android ${r.events}/${code.length * 2} olayı kabul etti. Oyunun işleyip işlemediği ayrıca kontrol edilmeli."
+                is KeySender.Result.Failed -> "Gönderim DURDU: $code ${r.sentChars}/${r.total} harf — ${r.reason}"
+            }
+        )
+        return r
+    }
+
     private fun runSelected() {
         if (state.sending) return
         val cheat = state.selectedId?.let { catalog.cheat(it) } ?: return
-        if (currentInputConnection == null) {
-            state.connected = false
-            state.error = "$NO_CONN_PREFIX Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç."
-            return
-        }
         state.sending = true
         state.error = null
         scope.launch {
-            // Önce panel kapanır; tuşlar, fiziksel klavyede olduğu gibi panel yokken gelir.
-            requestHideSelf(0)
-            delay(SEND_AFTER_HIDE_MS)
-            val result = KeySender.send(cheat.code) { currentInputConnection }
+            // Panel gönderim boyunca açık kalır (Harf Klavyesi ile aynı koşul), bittikten sonra kapanır.
+            val result = deliver(cheat.code, "Panel")
             state.sending = false
-            val msg = when (result) {
-                is KeySender.Result.Sent -> {
+            when (result) {
+                is KeySender.Result.Delivered -> {
                     prefs.addRecent(cheat.id)
-                    "Kod gönderildi: ${cheat.code}"
+                    prefs.setPending(cheat.code, SendMethod.OTOMATIK)
+                    requestHideSelf(0)
+                    Toast.makeText(
+                        applicationContext,
+                        "Kod gönderildi: ${cheat.code}\nAndroid ${result.events} tuş olayını kabul etti. Oyunda etkiyi kontrol et.",
+                        Toast.LENGTH_LONG,
+                    ).show()
                 }
                 is KeySender.Result.Failed -> {
-                    state.connected = currentInputConnection != null
-                    if (result.sentChars == 0) "Kod gönderilmedi: ${result.reason}"
-                    else "Kod yarım gitti (${result.sentChars}/${cheat.code.length}): ${result.reason} Tekrar dene."
+                    refreshState(currentInputEditorInfo)
+                    state.error = if (result.sentChars == 0) {
+                        "Kod gönderilemedi: ${result.reason}"
+                    } else {
+                        "Gönderim yarıda kesildi (${result.sentChars}/${result.total} harf): ${result.reason} Kod oyuna tam ulaşmadı."
+                    }
                 }
             }
-            Toast.makeText(applicationContext, msg, Toast.LENGTH_SHORT).show()
         }
     }
 
+    // ---- Harf Klavyesi ----
 
-    /** Metin kutusu olmayan (oyun gibi) hedeflerde inputType NULL olur; bilgi amaçlı. */
-    fun isRawKeyTarget(): Boolean =
-        (currentInputEditorInfo?.inputType ?: InputType.TYPE_NULL) == InputType.TYPE_NULL
+    private class Press(val ch: Char, val down: Long, var up: Long = 0)
+    private val presses = ArrayList<Press>()
+    private val openPress = HashMap<Char, Press>()
+
+    /**
+     * Harf Klavyesi: tuşa basıldığı an BAS, parmak kalktığı an BIRAK gider —
+     * otomatik gönderimle aynı [KeySender.emit] işleviyle.
+     */
+    private fun manualKey(ch: Char, down: Boolean) {
+        val key = KeySender.keyFor(ch) ?: return
+        val ic = currentInputConnection
+        if (ic == null) {
+            refreshState(null)
+            state.error = "$NO_CONN_PREFIX Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç."
+            SendLog.d("[Harf Klavyesi] ${key.char} gönderilemedi: bağlantı yok")
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        if (down) {
+            val p = Press(key.char, now)
+            openPress[key.char] = p
+            if (KeySender.emit(ic, key, KeyEvent.ACTION_DOWN, now, now, "Harf Klavyesi")) {
+                state.typed = (state.typed + key.char).takeLast(40)
+                presses.add(p)
+                while (presses.size > 40) presses.removeAt(0)
+            } else {
+                state.error = "Android '${key.char}' basışını reddetti."
+            }
+        } else {
+            val p = openPress.remove(key.char)
+            val downTime = p?.down ?: now
+            KeySender.emit(ic, key, KeyEvent.ACTION_UP, downTime, now, "Harf Klavyesi")
+            p?.up = now
+            onManualKeyReleased()
+        }
+    }
+
+    /** Elle tam bir kod yazıldıysa: sonucu sorulacak gönderim olarak kaydet ve zamanlamayı ölç. */
+    private fun onManualKeyReleased() {
+        val typed = state.typed
+        val code = catalog.cheats.map { it.code }.filter { typed.endsWith(it) }.maxByOrNull { it.length } ?: return
+        val last = presses.takeLast(code.length)
+        if (last.size < code.length || last.any { it.up == 0L }) return
+        val holds = last.map { it.up - it.down }
+        val gaps = last.zipWithNext { a, b -> b.down - a.up }.filter { it >= 0 }
+        val timing = KeySender.Timing(
+            holdMs = holds.average().toLong().coerceIn(40, 600),
+            gapMs = (if (gaps.isEmpty()) 160.0 else gaps.average()).toLong().coerceIn(40, 800),
+        )
+        prefs.learnedTiming = timing
+        prefs.setPending(code, SendMethod.HARF_KLAVYESI)
+        catalog.cheats.firstOrNull { it.code == code }?.let { prefs.addRecent(it.id) }
+        SendLog.d("[Harf Klavyesi] Tam kod yazıldı: $code — ölçülen zamanlama $timing")
+    }
 
     override fun onDestroy() {
         ImeBridge.detach(this)
@@ -245,6 +340,5 @@ class CheatKeyboardService : InputMethodService(),
 
     companion object {
         const val NO_CONN_PREFIX = "Giriş bağlantısı yok."
-        private const val SEND_AFTER_HIDE_MS = 350L
     }
 }

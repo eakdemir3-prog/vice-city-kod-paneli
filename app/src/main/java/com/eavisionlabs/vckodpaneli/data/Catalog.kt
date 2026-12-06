@@ -7,7 +7,7 @@ import java.util.Locale
 
 enum class TestStatus(val label: String) {
     TEST_BEKLIYOR("Test bekliyor"),
-    DOGRULANDI("Cihazda doğrulandı"),
+    DOGRULANDI("Oyunda test edildi"),
     CALISMIYOR("Cihazda çalışmadı");
 
     companion object {
@@ -15,6 +15,10 @@ enum class TestStatus(val label: String) {
             entries.firstOrNull { it.name == raw } ?: TEST_BEKLIYOR
     }
 }
+
+/** Katalog durumu + kullanıcının oyunda onayladığı kodlar. */
+fun Cheat.effectiveStatus(verifiedCodes: Set<String>): TestStatus =
+    if (code in verifiedCodes) TestStatus.DOGRULANDI else testStatus
 
 data class Category(val id: String, val name: String)
 

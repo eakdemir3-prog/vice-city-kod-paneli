@@ -26,8 +26,8 @@ object ImeBridge {
         data object NoConnection : OpenResult
     }
 
-    fun openPanel(): OpenResult {
+    fun openPanel(manual: Boolean = false): OpenResult {
         val s = service() ?: return OpenResult.KeyboardNotActive
-        return s.showPanel()
+        return s.showPanel(manual)
     }
 }

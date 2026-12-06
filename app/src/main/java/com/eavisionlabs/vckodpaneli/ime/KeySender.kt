@@ -8,37 +8,34 @@ import android.view.inputmethod.InputConnection
 import kotlinx.coroutines.delay
 
 /**
- * Hile kodunu yalnızca aktif giriş bağlantısı (InputConnection) üzerinden, fiziksel
- * klavyeye olabildiğince benzeyen tuş olaylarıyla gönderir:
- *  - Her harf insan parmağı gibi basılı tutulur (oyun klavyeyi kare kare yoklar; çok kısa
- *    basış hiç görülmeyebilir).
- *  - Her olaya gerçek klavyedeki tarama kodu (scan code) eklenir; PC'den uyarlanan oyun
- *    kodu tuşları tarama koduyla eşliyor olabilir. Sanal tuşlarda bu değer normalde 0'dır.
- *  - Yazılım klavyesi bayrağı konmaz, kaynak KEYBOARD'dır.
- *  - Bağlı gerçek bir harf klavyesi varsa (Bluetooth/USB) onun cihaz kimliği kullanılır.
+ * Tek tuş gönderme işlevi. Otomatik gönderim, Harf Klavyesi ve Giriş Testi
+ * yalnızca [emit] üzerinden tuş yollar; hepsi aynı olayları üretir.
+ *
+ * Önemli ayrım: [emit]'in true dönmesi yalnızca Android'in olayı aktif giriş
+ * bağlantısı üzerinden hedef pencereye ilettiği anlamına gelir. Oyunun hileyi
+ * işleyip işlemediğini uygulama göremez; bunu kullanıcı oyunda kontrol eder.
  */
 object KeySender {
-    private const val HOLD_MS = 100L
-    private const val GAP_MS = 100L
 
-    /** Linux giriş tarama kodları: A..Z */
+    data class Timing(val holdMs: Long, val gapMs: Long) {
+        override fun toString() = "basılı ${holdMs}ms / ara ${gapMs}ms"
+    }
+
+    /** Elle yazmaya yakın varsayılan zamanlama. */
+    val DEFAULT_TIMING = Timing(holdMs = 120, gapMs = 160)
+
+    /** Linux giriş tarama kodları: A..Z ve 0..9 (fiziksel klavyedeki değerler). */
     private val LETTER_SCAN = intArrayOf(
         30, 48, 46, 32, 18, 33, 34, 35, 23, 36, 37, 38, 50,
         49, 24, 25, 16, 19, 31, 20, 22, 47, 17, 45, 21, 44,
     )
-    /** 0..9 */
     private val DIGIT_SCAN = intArrayOf(11, 2, 3, 4, 5, 6, 7, 8, 9, 10)
 
-    sealed interface Result {
-        data object Sent : Result
-        data class Failed(val sentChars: Int, val reason: String) : Result
-    }
+    class Key(val char: Char, val keyCode: Int, val scanCode: Int)
 
-    private class Key(val keyCode: Int, val scanCode: Int)
-
-    private fun keyFor(ch: Char): Key? = when (val u = ch.uppercaseChar()) {
-        in 'A'..'Z' -> Key(KeyEvent.KEYCODE_A + (u - 'A'), LETTER_SCAN[u - 'A'])
-        in '0'..'9' -> Key(KeyEvent.KEYCODE_0 + (u - '0'), DIGIT_SCAN[u - '0'])
+    fun keyFor(ch: Char): Key? = when (val u = ch.uppercaseChar()) {
+        in 'A'..'Z' -> Key(u, KeyEvent.KEYCODE_A + (u - 'A'), LETTER_SCAN[u - 'A'])
+        in '0'..'9' -> Key(u, KeyEvent.KEYCODE_0 + (u - '0'), DIGIT_SCAN[u - '0'])
         else -> null
     }
 
@@ -51,40 +48,54 @@ object KeySender {
         return KeyCharacterMap.VIRTUAL_KEYBOARD
     }
 
+    /** Tek bir tuş olayı (basma ya da bırakma) gönderir ve dönüş değerini günlüğe yazar. */
+    fun emit(ic: InputConnection, key: Key, action: Int, downTime: Long, eventTime: Long, source: String): Boolean {
+        val ev = KeyEvent(
+            downTime, eventTime, action, key.keyCode, 0, 0,
+            keyboardDeviceId(), key.scanCode, 0, InputDevice.SOURCE_KEYBOARD,
+        )
+        val ok = ic.sendKeyEvent(ev)
+        val a = if (action == KeyEvent.ACTION_DOWN) "BAS " else "BIRAK"
+        SendLog.d("[$source] $a ${key.char} kod=${key.keyCode} sc=${key.scanCode} → Android ${if (ok) "kabul etti" else "REDDETTİ"}")
+        return ok
+    }
+
+    sealed interface Result {
+        /** Bütün olaylar Android tarafından kabul edildi (oyunun işlediği anlamına gelmez). */
+        data class Delivered(val events: Int) : Result
+        data class Failed(val sentChars: Int, val total: Int, val reason: String) : Result
+    }
+
     /**
-     * @param connection Gönderim boyunca o anki bağlantıyı döndürür. Bağlantı
-     * değişir ya da kaybolursa gönderim durdurulur; başka bir uygulamaya harf yazılmaz.
+     * Kodu harf harf gönderir: her harf için BAS → [Timing.holdMs] bekle → BIRAK → [Timing.gapMs] bekle.
+     * @param validConnection Her olaydan önce çağrılır; bağlantı kaybolduysa ya da hedef
+     *        değiştiyse null döner ve gönderim durur.
      */
-    suspend fun send(code: String, connection: () -> InputConnection?): Result {
-        val start = connection() ?: return Result.Failed(0, "Etkin giriş bağlantısı yok.")
-        val deviceId = keyboardDeviceId()
-        code.forEachIndexed { index, ch ->
-            val ic = connection()
-            if (ic == null || ic !== start) {
-                return Result.Failed(index, "Giriş bağlantısı gönderim sırasında değişti.")
+    suspend fun sendCode(
+        code: String,
+        timing: Timing,
+        source: String,
+        validConnection: () -> InputConnection?,
+    ): Result {
+        val keys = code.map { keyFor(it) ?: return Result.Failed(0, code.length, "Geçersiz karakter: $it") }
+        var events = 0
+        keys.forEachIndexed { index, key ->
+            val ic1 = validConnection()
+                ?: return Result.Failed(index, code.length, "Giriş bağlantısı kayboldu ya da hedef değişti.")
+            val down = SystemClock.uptimeMillis()
+            if (!emit(ic1, key, KeyEvent.ACTION_DOWN, down, down, source)) {
+                return Result.Failed(index, code.length, "Android '${key.char}' basışını reddetti.")
             }
-            val key = keyFor(ch) ?: return Result.Failed(index, "Geçersiz karakter: $ch")
-            val downTime = SystemClock.uptimeMillis()
-            if (!ic.sendKeyEvent(event(downTime, downTime, KeyEvent.ACTION_DOWN, key, deviceId))) {
-                return Result.Failed(index, "Bağlantı tuşu kabul etmedi.")
-            }
-            delay(HOLD_MS)
-            if (!ic.sendKeyEvent(event(downTime, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, key, deviceId))) {
-                return Result.Failed(index, "Bağlantı tuşu kabul etmedi.")
-            }
-            delay(GAP_MS)
+            events++
+            delay(timing.holdMs)
+            // Bırakma olayı, basılan tuş takılı kalmasın diye bağlantı değişse bile aynı bağlantıya denenir.
+            val ic2 = validConnection()
+            val upOk = emit(ic2 ?: ic1, key, KeyEvent.ACTION_UP, down, SystemClock.uptimeMillis(), source)
+            if (ic2 == null) return Result.Failed(index, code.length, "Giriş bağlantısı '${key.char}' basılıyken değişti.")
+            if (!upOk) return Result.Failed(index, code.length, "Android '${key.char}' bırakışını reddetti.")
+            events++
+            if (index < keys.lastIndex) delay(timing.gapMs)
         }
-        return Result.Sent
+        return Result.Delivered(events)
     }
-
-    /** Elle Yaz için tek bir tuş olayı (basma ya da bırakma). */
-    fun sendRaw(ic: InputConnection, ch: Char, action: Int, downTime: Long, eventTime: Long): Boolean {
-        val key = keyFor(ch) ?: return false
-        return ic.sendKeyEvent(event(downTime, eventTime, action, key, keyboardDeviceId()))
-    }
-
-    private fun event(downTime: Long, eventTime: Long, action: Int, key: Key, deviceId: Int) = KeyEvent(
-        downTime, eventTime, action, key.keyCode, 0, 0,
-        deviceId, key.scanCode, 0, InputDevice.SOURCE_KEYBOARD,
-    )
 }

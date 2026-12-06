@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import com.eavisionlabs.vckodpaneli.data.Catalog
 import com.eavisionlabs.vckodpaneli.data.Cheat
 import com.eavisionlabs.vckodpaneli.data.UserPrefs
+import com.eavisionlabs.vckodpaneli.data.effectiveStatus
+import com.eavisionlabs.vckodpaneli.ui.components.GameCheckCard
 import com.eavisionlabs.vckodpaneli.ime.PanelState
 import com.eavisionlabs.vckodpaneli.ui.components.CategoryChips
 import com.eavisionlabs.vckodpaneli.ui.components.FILTER_FAVORITES
@@ -75,6 +77,7 @@ fun CheatPanel(
     val landscape = cfg.orientation == Configuration.ORIENTATION_LANDSCAPE
     val panelHeight = (cfg.screenHeightDp * if (landscape) 0.86f else 0.58f).dp
     val favorites by prefs.favorites.collectAsState()
+    val verified by prefs.verifiedCodes.collectAsState()
 
     val list = remember(state.query, state.category, favorites) {
         if (state.category == FILTER_FAVORITES) {
@@ -100,13 +103,13 @@ fun CheatPanel(
             Icon(VCIcons.Bolt, null, tint = VC.Pink, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-                if (state.manual) "Kodu elle yaz" else "Hangi hileyi çalıştırmak istiyorsun?",
+                if (state.manual) "Harf Klavyesi" else "Hangi hileyi çalıştırmak istiyorsun?",
                 color = VC.Text, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             TargetLabel(state)
-            NeonChip(if (state.manual) "☰ Listeden Seç" else "⌨ Elle Yaz", state.manual, compact = true) {
+            NeonChip(if (state.manual) "☰ Listeden Seç" else "⌨ Harf Klavyesi", state.manual, compact = true) {
                 state.manual = !state.manual
                 state.miniKeyboard = false
             }
@@ -119,6 +122,7 @@ fun CheatPanel(
                 text = state.error ?: "Giriş bağlantısı yok. Kod gönderilemez. Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç.",
             )
         }
+        GameCheckCard(prefs, compact = true, modifier = Modifier.padding(top = 6.dp))
 
         if (state.manual) {
             ManualTyping(
@@ -171,6 +175,7 @@ fun CheatPanel(
                                 PanelRow(
                                     cheat = cheat,
                                     selected = cheat.id == state.selectedId,
+                                    verified = verified,
                                     onClick = {
                                         state.selectedId = if (state.selectedId == cheat.id) null else cheat.id
                                     },
@@ -281,7 +286,7 @@ private fun SearchBox(query: String, active: Boolean, onClick: () -> Unit, modif
 }
 
 @Composable
-private fun PanelRow(cheat: Cheat, selected: Boolean, onClick: () -> Unit) {
+private fun PanelRow(cheat: Cheat, selected: Boolean, verified: Set<String>, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     Row(
         Modifier
@@ -314,13 +319,13 @@ private fun PanelRow(cheat: Cheat, selected: Boolean, onClick: () -> Unit) {
             Text(cheat.code, color = if (selected) VC.Cyan else VC.Muted, fontFamily = Mono, fontSize = 11.sp, maxLines = 1)
             Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (cheat.versionNote != null) NoteBadge()
-                StatusBadge(cheat.testStatus)
+                StatusBadge(cheat.effectiveStatus(verified))
             }
         }
     }
 }
 
-/** Elle Yaz: her tuş basılı tutulduğu sürece oyunda da basılı kalır. */
+/** Harf Klavyesi: her tuş basılı tutulduğu sürece oyunda da basılı kalır. */
 @Composable
 private fun ManualTyping(
     typed: String,

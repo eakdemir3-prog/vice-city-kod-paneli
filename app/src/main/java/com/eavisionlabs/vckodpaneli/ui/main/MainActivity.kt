@@ -110,7 +110,7 @@ private fun App(prefs: UserPrefs, catalog: Catalog) {
 
     if (showKeyTest) {
         BackHandler { showKeyTest = false }
-        KeyTestScreen(onBack = { showKeyTest = false })
+        KeyTestScreen(prefs = prefs, onBack = { showKeyTest = false })
     } else if (showSetup) {
         BackHandler(enabled = prefs.onboardingDone) { showSetup = false }
         SetupScreen(

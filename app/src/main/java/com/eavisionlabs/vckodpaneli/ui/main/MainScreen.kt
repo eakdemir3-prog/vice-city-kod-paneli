@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import com.eavisionlabs.vckodpaneli.data.Catalog
 import com.eavisionlabs.vckodpaneli.data.Cheat
 import com.eavisionlabs.vckodpaneli.data.UserPrefs
+import com.eavisionlabs.vckodpaneli.data.effectiveStatus
+import com.eavisionlabs.vckodpaneli.ui.components.GameCheckCard
 import com.eavisionlabs.vckodpaneli.ui.components.CategoryChips
 import com.eavisionlabs.vckodpaneli.ui.components.IconTap
 import com.eavisionlabs.vckodpaneli.ui.components.NeonButton
@@ -80,6 +82,7 @@ fun MainScreen(
     var showInfo by rememberSaveable { mutableStateOf(false) }
     val favorites by prefs.favorites.collectAsState()
     val recents by prefs.recents.collectAsState()
+    val verified by prefs.verifiedCodes.collectAsState()
 
     val list: List<Cheat> = remember(tab, query, category, favorites, recents) {
         val filtered = catalog.filter(query, category)
@@ -120,7 +123,7 @@ fun MainScreen(
                 Text("Vice City Kod Paneli", color = VC.Text, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
                 Text("${catalog.cheats.size} hile · çevrimdışı katalog", color = VC.Cyan, fontSize = 12.sp)
             }
-            IconTap(VCIcons.Keyboard, "Tuş testi", tint = VC.Pink, onClick = onOpenKeyTest)
+            IconTap(VCIcons.Keyboard, "Giriş Testi", tint = VC.Pink, onClick = onOpenKeyTest)
             IconTap(VCIcons.Info, "Katalog bilgisi", tint = VC.Muted) { showInfo = true }
             IconTap(VCIcons.Wrench, "Kurulum", tint = if (status.coreReady) VC.Muted else VC.Amber, onClick = onOpenSetup)
         }
@@ -130,6 +133,7 @@ fun MainScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.weight(1f),
         ) {
+            item(key = "gamecheck") { GameCheckCard(prefs, compact = false) }
             if (!status.coreReady) {
                 item(key = "setup_warn") {
                     WarningCard(
@@ -201,6 +205,7 @@ fun MainScreen(
                     cheat = cheat,
                     catalog = catalog,
                     favorite = cheat.id in favorites,
+                    verified = verified,
                     expanded = expandedId == cheat.id,
                     onToggleExpand = { expandedId = if (expandedId == cheat.id) null else cheat.id },
                     onToggleFavorite = { prefs.toggleFavorite(cheat.id) },
@@ -237,6 +242,7 @@ private fun CheatCard(
     cheat: Cheat,
     catalog: Catalog,
     favorite: Boolean,
+    verified: Set<String>,
     expanded: Boolean,
     onToggleExpand: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -287,7 +293,7 @@ private fun CheatCard(
             NeonButton("Kodu Kopyala", onCopy, primary = false, icon = VCIcons.Copy, height = 46.dp)
         }
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            StatusBadge(cheat.testStatus)
+            StatusBadge(cheat.effectiveStatus(verified))
             if (cheat.versionNote != null) NoteBadge()
         }
         if (expanded) {
@@ -309,7 +315,8 @@ private fun CheatCard(
                 )
             }
             Text(
-                "Test durumu: ${cheat.testStatus.label} — gerçek cihazda Vice City 10th Anniversary ile henüz denenmedi.",
+                if (cheat.code in verified) "Test durumu: oyunda etkisi görüldü (kullanıcı onayı)."
+                else "Test durumu: ${cheat.testStatus.label} — gerçek oyunda etkisi henüz onaylanmadı.",
                 color = VC.Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp),
             )
             Text("Kaynaklar", color = VC.Text, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))

@@ -81,11 +81,15 @@ Sürümler: AGP 8.7.3, Kotlin 2.0.21, Gradle 8.11.1, Compose BOM 2024.12.01, `mi
 7. Panel kapanır, "Kod gönderildi" yazar. Oyun doğru kodda ekranda hile mesajı gösterir; etkiyi oradan kontrol et.
 8. Oyundan çıkınca paneldeki ⇄ ile normal klavyene dön.
 
-**Elle Yaz:** Panelin başlığındaki "⌨ Elle Yaz" düğmesi panelde bir klavye açar. Bastığın her harf anında oyuna gider; parmağın tuşta kaldığı sürece oyunda da basılı kalır (gerçek klavye gibi). Kodu oynarken harf harf yaz. "☰ Listeden Seç" listeye döner.
-
 **Panel açılmazsa:** bildirimdeki "Paneli Aç"ı dene. O da olmazsa ana ekrandaki "Elle Giriş Adımları": Bluetooth ya da USB-OTG klavyeyi bağla, oyunda kodu harf harf yaz (Enter yok). Oyunda metin kutusu olmadığı için kopyalanan kod yapıştırılamaz.
 
-**Gönderim:** Tek yöntem. "Hileyi Çalıştır"a basınca panel kapanır, ~0,35 sn sonra kod harf harf gönderilir. Her harf fiziksel klavyedeki gibi 100 ms basılı tutulur, 100 ms ara verilir; olaylara gerçek klavye tarama kodu eklenir, yazılım klavyesi bayrağı konmaz. Bağlı bir Bluetooth/USB klavye varsa onun cihaz kimliği kullanılır. Ana ekrandaki ⌨ **Tuş Testi**, oyunu taklit eder (yazı alanı yok, tuşlar pencereden okunur) ve gelen her tuşu süresi, tarama kodu ve cihaz kimliğiyle gösterir.
+**Gönderim (otomatik):** "Hileyi Çalıştır" → `CheatKeyboardService.runSelected()` → `deliver()` → `KeySender.sendCode()` → her harf için `KeySender.emit()` ile BAS, 120 ms bekle, BIRAK, 160 ms ara. Tuşlar `currentInputConnection`'a gider (oyunda metin kutusu olmadığı için Android'in oyun penceresine verdiği yedek bağlantı). Panel gönderim boyunca açık kalır, bittikten sonra kapanır. Bağlantı kaybolur ya da hedef değişirse (onStartInput/onFinishInput/onBind/onUnbind sayacı) gönderim durur, panelde hata görünür ve "Kod gönderildi" gösterilmez.
+
+**Harf Klavyesi:** Panel başlığındaki "⌨ Harf Klavyesi" düğmesi. Aynı `KeySender.emit()` kullanılır; parmak basılı kaldıkça tuş basılı kalır. Elle tam bir kod yazıldığında ölçülen zamanlama kaydedilir; Harf Klavyesi oyunda çalışıp otomatik çalışmazsa otomatik gönderim bu zamanlamaya geçer.
+
+**İki ayrı sonuç:** "Kod gönderildi" yalnızca Android'in bütün tuş olaylarını kabul ettiğini söyler. Oyunun hileyi işleyip işlemediği, panel tekrar açıldığında sorulur ("Can 100'e çıktı mı? Evet / Hayır"). "Oyunda test edildi" etiketi yalnızca "Evet" ile verilir.
+
+**Giriş Testi** (ana ekranda pembe ⌨): oyunla aynı gönderme işlevi; ekranda yazı alanı yok, tuşlar pencere düzeyinde yakalanır. Sonuç tam olarak ASPIRINE ise başarılı. Giriş Testi başarılı olup oyun iki yönteme de tepki vermezse "Bu cihazda oyun içi giriş doğrulanamadı" gösterilir. Ekranda hata ayıklama günlüğü (hedef paket, bağlantı durumu, her olayın dönüş değeri) ve "Kopyala" düğmesi vardır; aynı satırlar Logcat'e `VCKodPaneli` etiketiyle yazılır.
 
 
 ---
