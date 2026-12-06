@@ -83,7 +83,7 @@ Sürümler: AGP 8.7.3, Kotlin 2.0.21, Gradle 8.11.1, Compose BOM 2024.12.01, `mi
 
 **Panel açılmazsa:** bildirimdeki "Paneli Aç"ı dene. O da olmazsa ana ekrandaki "Elle Giriş Adımları": Bluetooth ya da USB-OTG klavyeyi bağla, oyunda kodu harf harf yaz (Enter yok). Oyunda metin kutusu olmadığı için kopyalanan kod yapıştırılamaz.
 
-**Gönderim yöntemi:** Vice City klavyeyi her oyun karesinde yoklar; çok kısa basılan tuşu göremez. Bu yüzden harfler parmak basışı gibi basılı tutulur. Paneldeki pembe "Yöntem" düğmesi 4 yöntem arasında geçiş yapar: 1 basılı tuş (110 ms, önerilen), 2 basılı tuş yavaş (200 ms), 3 sanal klavye tuşu basılı, 4 harf harf metin. Seçilen yöntem hatırlanır. Ana ekrandaki ⌨ **Tuş Testi**, tuşların telefonda iletilip iletilmediğini ve kaç ms basılı kaldığını gösterir.
+**Gönderim:** Tek yöntem. "Hileyi Çalıştır"a basınca panel kapanır, ~0,35 sn sonra kod harf harf gönderilir. Her harf fiziksel klavyedeki gibi 100 ms basılı tutulur, 100 ms ara verilir; olaylara gerçek klavye tarama kodu eklenir, yazılım klavyesi bayrağı konmaz. Bağlı bir Bluetooth/USB klavye varsa onun cihaz kimliği kullanılır. Ana ekrandaki ⌨ **Tuş Testi**, oyunu taklit eder (yazı alanı yok, tuşlar pencereden okunur) ve gelen her tuşu süresi, tarama kodu ve cihaz kimliğiyle gösterir.
 
 
 ---

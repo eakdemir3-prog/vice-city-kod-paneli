@@ -1,8 +1,6 @@
 package com.eavisionlabs.vckodpaneli.ime
 
 import android.inputmethodservice.InputMethodService
-import android.os.Handler
-import android.os.Looper
 import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -30,6 +28,7 @@ import com.eavisionlabs.vckodpaneli.ui.panel.CheatPanel
 import com.eavisionlabs.vckodpaneli.ui.theme.VCTheme
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Panelin klavye servisi tarafından tutulan durumu. */
@@ -70,7 +69,6 @@ class CheatKeyboardService : InputMethodService(),
 
     val state = PanelState()
     private val scope = MainScope()
-    private val mainHandler = Handler(Looper.getMainLooper())
 
     lateinit var catalog: Catalog
         private set
@@ -172,9 +170,7 @@ class CheatKeyboardService : InputMethodService(),
     private fun runSelected() {
         if (state.sending) return
         val cheat = state.selectedId?.let { catalog.cheat(it) } ?: return
-        val mode = KeySender.Mode.of(prefs.sendMode.value)
-        val ic = currentInputConnection
-        if (ic == null) {
+        if (currentInputConnection == null) {
             state.connected = false
             state.error = "$NO_CONN_PREFIX Oyuna dönüp ekrana bir kez dokun, sonra paneli yeniden aç."
             return
@@ -182,32 +178,26 @@ class CheatKeyboardService : InputMethodService(),
         state.sending = true
         state.error = null
         scope.launch {
-            val result = KeySender.send(cheat.code, mode) { currentInputConnection }
+            // Önce panel kapanır; tuşlar, fiziksel klavyede olduğu gibi panel yokken gelir.
+            requestHideSelf(0)
+            delay(SEND_AFTER_HIDE_MS)
+            val result = KeySender.send(cheat.code) { currentInputConnection }
             state.sending = false
-            when (result) {
+            val msg = when (result) {
                 is KeySender.Result.Sent -> {
                     prefs.addRecent(cheat.id)
-                    requestHideSelf(0)
-                    mainHandler.post {
-                        Toast.makeText(
-                            applicationContext,
-                            "Kod gönderildi: ${cheat.code} (${mode.label})\nOyunda hile mesajı çıkmadıysa paneldeki yöntemi değiştir.",
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
+                    "Kod gönderildi: ${cheat.code}"
                 }
                 is KeySender.Result.Failed -> {
                     state.connected = currentInputConnection != null
-                    state.error = if (result.sentChars == 0) {
-                        "$NO_CONN_PREFIX ${result.reason} Kod gönderilmedi."
-                    } else {
-                        "Gönderim yarıda kaldı (${result.sentChars}/${cheat.code.length} harf). ${result.reason} " +
-                            "Kod oyuna tam ulaşmadı; tekrar dene."
-                    }
+                    if (result.sentChars == 0) "Kod gönderilmedi: ${result.reason}"
+                    else "Kod yarım gitti (${result.sentChars}/${cheat.code.length}): ${result.reason} Tekrar dene."
                 }
             }
+            Toast.makeText(applicationContext, msg, Toast.LENGTH_SHORT).show()
         }
     }
+
 
     /** Metin kutusu olmayan (oyun gibi) hedeflerde inputType NULL olur; bilgi amaçlı. */
     fun isRawKeyTarget(): Boolean =
@@ -223,5 +213,6 @@ class CheatKeyboardService : InputMethodService(),
 
     companion object {
         const val NO_CONN_PREFIX = "Giriş bağlantısı yok."
+        private const val SEND_AFTER_HIDE_MS = 350L
     }
 }

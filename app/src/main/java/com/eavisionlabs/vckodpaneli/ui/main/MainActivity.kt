@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
@@ -64,6 +65,9 @@ import com.eavisionlabs.vckodpaneli.ui.theme.VCTheme
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        KeyTestLog.onKey(event) || super.dispatchKeyEvent(event)
+
     override fun onResume() {
         super.onResume()
         FloatingButtonService.setBubbleVisible(false)
